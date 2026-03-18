@@ -1,0 +1,2003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laksma's Asset Management</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#f4f6fb;
+  --surface:#ffffff;
+  --surface2:#eef1f8;
+  --border:#dde2ef;
+  --border2:#c8d0e3;
+  --text:#1a1f36;
+  --text2:#4a5176;
+  --text3:#8b92b0;
+  --ink:#0d1021;
+
+  --blue:#2756f5;
+  --blue-lt:#e8eeff;
+  --blue-md:#b8c8ff;
+  --indigo:#4f46e5;
+  --indigo-lt:#eef2ff;
+  --violet:#7c3aed;
+  --violet-lt:#f3eeff;
+  --teal:#0d9488;
+  --teal-lt:#e0fdf8;
+  --cyan:#0891b2;
+  --cyan-lt:#e0f7fb;
+  --green:#16a34a;
+  --green-lt:#dcfce7;
+  --lime:#65a30d;
+  --lime-lt:#ecfccb;
+  --amber:#d97706;
+  --amber-lt:#fef3c7;
+  --orange:#ea580c;
+  --orange-lt:#fff0e6;
+  --red:#dc2626;
+  --red-lt:#fee2e2;
+  --rose:#e11d48;
+  --rose-lt:#ffe4ec;
+  --slate:#475569;
+  --slate-lt:#f1f5f9;
+
+  --accent:var(--blue);
+  --accent-lt:var(--blue-lt);
+
+  --shadow-xs:0 1px 2px rgba(0,0,0,.05);
+  --shadow-sm:0 1px 3px rgba(0,0,0,.07),0 2px 6px rgba(0,0,0,.04);
+  --shadow:0 2px 8px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.04);
+  --shadow-lg:0 8px 32px rgba(0,0,0,.12),0 2px 8px rgba(0,0,0,.06);
+  --r:14px;--r-sm:9px;--r-xs:6px;
+  --sw:240px;
+  --topbar:52px;
+  --font:'Plus Jakarta Sans',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px;line-height:1.55;min-height:100vh;-webkit-font-smoothing:antialiased}
+
+/* ── SIDEBAR ── */
+.sidebar{width:var(--sw);position:fixed;top:0;left:0;height:100vh;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:50;overflow-y:auto;transition:transform .25s cubic-bezier(.4,0,.2,1)}
+.sb-head{padding:20px 16px 4px}
+.brand{display:flex;align-items:center;gap:10px;padding:8px 8px 16px}
+.brand-ico{width:36px;height:36px;background:var(--blue);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;box-shadow:0 2px 8px rgba(39,86,245,.35)}
+.brand-title{font-size:13px;font-weight:800;color:var(--ink);letter-spacing:-.2px;line-height:1.25}
+.brand-sub{font-size:10px;color:var(--text3);font-weight:500;letter-spacing:.03em}
+.nav-sec{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);padding:14px 12px 5px}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 12px;border-radius:var(--r-sm);cursor:pointer;color:var(--text2);font-size:13px;font-weight:600;transition:.15s;margin:1px 0;position:relative}
+.nav-item:hover{background:var(--bg);color:var(--text)}
+.nav-item.active{background:var(--blue-lt);color:var(--blue)}
+.nav-item .ni{font-size:15px;width:18px;text-align:center;flex-shrink:0}
+.sb-rates{padding:12px 14px 14px;border-top:1px solid var(--border);margin-top:auto}
+.rates-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.rates-lbl{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text3)}
+.rates-edit{font-size:11px;color:var(--blue);cursor:pointer;font-weight:600}
+.rate-row{display:flex;justify-content:space-between;align-items:center;padding:6px 9px;background:var(--bg);border-radius:var(--r-xs);margin-bottom:4px;border:1px solid var(--border)}
+.rate-pair{font-size:11px;color:var(--text2);font-weight:600}
+.rate-val{font-size:12px;font-weight:700;color:var(--ink)}
+.rate-live{width:5px;height:5px;border-radius:50%;background:var(--green);display:inline-block;margin-left:4px}
+.sb-footer{font-size:10px;color:var(--text3);padding:6px 14px 10px;text-align:center}
+
+/* ── TOP NAV BAR ── */
+.topnav{position:fixed;top:0;left:var(--sw);right:0;height:var(--topbar);background:var(--surface);border-bottom:1px solid var(--border);z-index:40;display:flex;align-items:center;justify-content:space-between;padding:0 28px;gap:12px}
+.topnav-left{display:flex;align-items:center;gap:10px}
+.topnav-title{font-size:15px;font-weight:800;color:var(--ink);letter-spacing:-.2px}
+.topnav-right{display:flex;align-items:center;gap:8px}
+.bell-btn{width:36px;height:36px;border-radius:9px;border:1.5px solid var(--border);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;position:relative;transition:.15s}
+.bell-btn:hover{background:var(--bg);border-color:var(--border2)}
+.bell-badge{position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;background:var(--red);color:#fff;border-radius:100px;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 4px;border:2px solid var(--surface)}
+.notif-panel{position:absolute;top:calc(var(--topbar) + 4px);right:20px;width:320px;background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow-lg);border:1px solid var(--border);overflow:hidden;display:none;z-index:200}
+.notif-panel.open{display:block;animation:slideUp .18s ease}
+.np-head{padding:14px 16px 10px;font-weight:800;font-size:14px;color:var(--ink);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.np-clear{font-size:11px;font-weight:600;color:var(--blue);cursor:pointer}
+.notif-item{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;gap:10px;align-items:flex-start}
+.notif-item:last-child{border-bottom:none}
+.ni-ico{font-size:18px;flex-shrink:0;margin-top:1px}
+.ni-body{flex:1}
+.ni-title{font-size:13px;font-weight:700;color:var(--ink)}
+.ni-desc{font-size:12px;color:var(--text2);margin-top:1px;line-height:1.45}
+.ni-time{font-size:10px;color:var(--text3);margin-top:3px;font-weight:600}
+.np-empty{padding:28px;text-align:center;color:var(--text3);font-size:13px}
+
+/* ── MOBILE ── */
+.mob-topbar{display:none;position:fixed;top:0;left:0;right:0;background:var(--surface);border-bottom:1px solid var(--border);padding:0 16px;z-index:40;align-items:center;justify-content:space-between;gap:10px;height:var(--topbar)}
+.mob-brand{font-size:14px;font-weight:800;color:var(--ink)}
+.mob-actions{display:flex;gap:6px;align-items:center}
+.mob-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--border);z-index:50;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.mob-nav-inner{display:flex;justify-content:space-around}
+.mob-ni{display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 10px;border-radius:var(--r-sm);cursor:pointer;color:var(--text3);font-size:10px;font-weight:600;transition:.15s;min-width:48px}
+.mob-ni.active{color:var(--blue)}
+.mob-ni-ico{font-size:19px}
+.sb-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:49}
+.sb-overlay.open{display:block}
+
+/* ── MAIN ── */
+.main{margin-left:var(--sw);padding:calc(var(--topbar) + 24px) 30px 30px;max-width:1140px}
+.page{display:none;animation:fadeUp .2s ease}
+.page.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideUp{from{transform:translateY(22px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+/* ── PAGE HEADER ── */
+.ph{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:22px;gap:12px;flex-wrap:wrap}
+.ph h1{font-size:24px;font-weight:800;color:var(--ink);letter-spacing:-.3px}
+.ph p{font-size:13px;color:var(--text2);margin-top:2px;font-weight:500}
+.ph-r{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:8px 15px;border-radius:var(--r-sm);font-size:13px;font-weight:700;cursor:pointer;border:none;font-family:var(--font);transition:.15s;white-space:nowrap;letter-spacing:-.1px}
+.btn-primary{background:var(--blue);color:#fff;box-shadow:0 2px 6px rgba(39,86,245,.3)}.btn-primary:hover{background:#1d45e0;box-shadow:0 3px 10px rgba(39,86,245,.4)}
+.btn-ghost{background:transparent;border:1.5px solid var(--border);color:var(--text2)}.btn-ghost:hover{border-color:var(--border2);color:var(--text);background:var(--bg)}
+.btn-soft{background:var(--blue-lt);color:var(--blue);border:none}.btn-soft:hover{background:var(--blue-md)}
+.btn-green{background:var(--green-lt);color:var(--green);border:none}
+.btn-red{background:var(--red-lt);color:var(--red);border:none}
+.btn-amber{background:var(--amber-lt);color:var(--amber);border:none}
+.btn-teal{background:var(--teal-lt);color:var(--teal);border:none}
+.btn-sm{padding:6px 11px;font-size:12px}.btn-xs{padding:3px 8px;font-size:11px;border-radius:5px}
+
+/* ── CARDS ── */
+.card{background:var(--surface);border-radius:var(--r);padding:20px;box-shadow:var(--shadow-sm);border:1px solid var(--border)}
+.card-lbl{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--text3);margin-bottom:5px}
+.card-val{font-size:23px;font-weight:800;color:var(--ink);letter-spacing:-.4px;line-height:1.1}
+.card-sub{font-size:12px;color:var(--text2);margin-top:3px;font-weight:500}
+.sec-title{font-size:16px;font-weight:800;color:var(--ink);letter-spacing:-.2px;margin-bottom:14px}
+
+/* ── GRIDS ── */
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:18px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-bottom:18px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px}
+.g23{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:18px}
+.g13{display:grid;grid-template-columns:1fr 2fr;gap:16px;margin-bottom:18px}
+.span2{grid-column:span 2}
+.mb0{margin-bottom:0}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:100px;font-size:11px;font-weight:700;letter-spacing:.02em}
+.b-blue{background:var(--blue-lt);color:var(--blue)}
+.b-green{background:var(--green-lt);color:var(--green)}
+.b-red{background:var(--red-lt);color:var(--red)}
+.b-amber{background:var(--amber-lt);color:var(--amber)}
+.b-violet{background:var(--violet-lt);color:var(--violet)}
+.b-teal{background:var(--teal-lt);color:var(--teal)}
+.b-cyan{background:var(--cyan-lt);color:var(--cyan)}
+.b-indigo{background:var(--indigo-lt);color:var(--indigo)}
+.b-lime{background:var(--lime-lt);color:var(--lime)}
+.b-orange{background:var(--orange-lt);color:var(--orange)}
+.b-slate{background:var(--slate-lt);color:var(--slate)}
+
+/* ── TABLE ── */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+thead th{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text3);padding:0 10px 10px;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap}
+tbody tr{border-bottom:1px solid var(--border);transition:background .1s}
+tbody tr:hover{background:var(--bg)}
+tbody tr:last-child{border-bottom:none}
+td{padding:11px 10px;font-size:13px;font-weight:500;color:var(--text);vertical-align:middle}
+.td-flex{display:flex;align-items:center;gap:8px}
+.tdot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+
+/* ── FORMS ── */
+.fg{margin-bottom:13px}
+.fl{font-size:12px;font-weight:700;color:var(--text2);margin-bottom:5px;display:block;letter-spacing:.01em}
+.fi,.fs{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:var(--r-sm);font-size:13.5px;font-family:var(--font);background:#fff;color:var(--ink);outline:none;transition:.15s;font-weight:500}
+.fi:focus,.fs:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(39,86,245,.1)}
+.fi::placeholder{color:var(--text3);font-weight:400}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.frow3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.fa{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;padding-top:14px;border-top:1px solid var(--border)}
+.cg{display:flex;gap:0}
+.cg .fi{border-radius:var(--r-sm) 0 0 var(--r-sm);flex:1;border-right:none}
+.cg .fs{border-radius:0 var(--r-sm) var(--r-sm) 0;width:auto;min-width:70px;background:var(--bg);border-left:1px solid var(--border);font-size:12px;font-weight:700;padding:0 8px;cursor:pointer;color:var(--text2)}
+.cg .fi:focus{border-right:none}
+.cg .fs:focus{border-color:var(--blue);box-shadow:none}
+
+/* ── MODAL ── */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(13,16,33,.45);z-index:100;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(3px)}
+.modal-bg.open{display:flex}
+.modal{background:var(--surface);border-radius:var(--r);padding:24px;width:520px;max-width:100%;max-height:92vh;overflow-y:auto;box-shadow:var(--shadow-lg);animation:slideUp .22s cubic-bezier(.4,0,.2,1)}
+.modal-lg{width:640px}
+.modal-xl{width:760px}
+.mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.mt{font-size:18px;font-weight:800;color:var(--ink);letter-spacing:-.2px}
+.xbtn{width:28px;height:28px;border-radius:7px;border:none;background:var(--bg);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;color:var(--text2);transition:.15s}
+.xbtn:hover{background:var(--border)}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:20px;right:20px;background:var(--ink);color:#fff;padding:10px 16px;border-radius:var(--r-sm);font-size:13px;font-weight:600;z-index:300;opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none;max-width:300px;display:flex;align-items:center;gap:8px}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast.ok{background:var(--green)}.toast.warn{background:var(--amber)}.toast.err{background:var(--red)}
+
+/* ── INFO BOXES ── */
+.info-box{background:var(--blue-lt);border:1px solid var(--blue-md);border-radius:var(--r-sm);padding:11px 14px;font-size:12.5px;color:var(--indigo);margin-bottom:14px;display:flex;gap:8px;font-weight:500}
+.warn-box{background:var(--amber-lt);border:1px solid #fcd34d;border-radius:var(--r-sm);padding:11px 14px;font-size:12.5px;color:var(--amber);margin-bottom:14px;display:flex;gap:8px;font-weight:500}
+.success-box{background:var(--green-lt);border:1px solid #86efac;border-radius:var(--r-sm);padding:11px 14px;font-size:12.5px;color:var(--green);margin-bottom:14px;display:flex;gap:8px;font-weight:500}
+
+/* ── ACC ROW ── */
+.acc-row{display:flex;align-items:center;gap:11px;padding:12px 14px;background:var(--bg);border-radius:var(--r-sm);border:1px solid var(--border);margin-bottom:8px;transition:.15s;cursor:pointer}
+.acc-row:hover{border-color:var(--border2);background:#f0f4ff}
+.acc-ico{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0}
+.acc-info{flex:1;min-width:0}
+.acc-name{font-weight:700;font-size:13px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acc-meta{font-size:11px;color:var(--text3);margin-top:1px;font-weight:500}
+.acc-right{text-align:right;flex-shrink:0}
+.acc-bal{font-weight:800;font-size:14px;color:var(--ink)}
+.acc-cur{font-size:10px;color:var(--text3);font-weight:600;margin-top:1px}
+
+/* ── PROGRESS ── */
+.prog-track{height:7px;background:var(--border);border-radius:100px;overflow:hidden}
+.prog-bar{height:100%;border-radius:100px;transition:width .6s ease}
+
+/* ── INVEST CARD ── */
+.inv-card{background:var(--bg);border-radius:var(--r-sm);border:1px solid var(--border);padding:14px;display:flex;gap:12px;align-items:flex-start;transition:.15s}
+.inv-card:hover{border-color:var(--border2);background:#f4f6fc}
+.inv-ico{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+
+/* ── SUGG ── */
+.sugg-box{border-radius:var(--r);padding:18px 20px;border:1.5px solid}
+.sugg-box.great{background:#f0fdf4;border-color:#86efac}
+.sugg-box.ok{background:#fffbeb;border-color:#fcd34d}
+.sugg-box.risky{background:#fef2f2;border-color:#fca5a5}
+.sugg-v{font-size:20px;font-weight:800;margin-bottom:6px}
+.sugg-d{font-size:13px;color:var(--text2);line-height:1.6;font-weight:500}
+
+/* ── CC VISUAL ── */
+.cc-vis{background:linear-gradient(135deg,#1e3a8a,#3b82f6);border-radius:var(--r);padding:18px 20px;color:#fff;position:relative;overflow:hidden;margin-bottom:12px}
+.cc-vis::after{content:'';position:absolute;top:-40px;right:-40px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.06)}
+.cc-vis-name{font-size:11px;opacity:.7;font-weight:600;margin-bottom:8px;letter-spacing:.05em;text-transform:uppercase}
+.cc-vis-used{font-size:22px;font-weight:800;letter-spacing:-.3px}
+.cc-vis-bot{display:flex;justify-content:space-between;align-items:flex-end;margin-top:8px}
+.cc-vis-limit{font-size:11px;opacity:.7;font-weight:600}
+.cc-vis-prog{height:4px;background:rgba(255,255,255,.2);border-radius:100px;margin-top:10px;overflow:hidden}
+.cc-vis-bar{height:100%;background:#fff;border-radius:100px;transition:width .4s}
+
+/* ── FILE DROP ── */
+.file-drop{border:2px dashed var(--border2);border-radius:var(--r);padding:28px;text-align:center;cursor:pointer;transition:.2s;background:#fafbff}
+.file-drop:hover,.file-drop.drag{border-color:var(--blue);background:var(--blue-lt)}
+.fd-ico{font-size:34px;margin-bottom:8px}
+.fd-title{font-weight:700;font-size:14px;color:var(--ink);margin-bottom:3px}
+.fd-sub{font-size:12px;color:var(--text3);font-weight:500}
+
+/* ── BUDGET ── */
+.bud-income-card{background:linear-gradient(135deg,var(--blue-lt),var(--indigo-lt));border:1.5px solid var(--blue-md);border-radius:var(--r);padding:20px;margin-bottom:18px}
+.bud-income-title{font-size:13px;font-weight:800;color:var(--blue);letter-spacing:-.1px;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.bud-item-row{padding:14px 16px;background:var(--bg);border-radius:var(--r-sm);border:1px solid var(--border);margin-bottom:8px;transition:.15s}
+.bud-item-row:hover{border-color:var(--border2)}
+.breal-row{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:var(--r-sm);border:1px solid var(--border);margin-bottom:8px;background:var(--bg)}
+.breal-nums{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;width:55%;text-align:right}
+.breal-n{font-size:12px;font-weight:700}
+.breal-label{font-size:10px;font-weight:600;color:var(--text3);margin-bottom:1px}
+
+/* ── TABS ── */
+.tabs{display:flex;gap:2px;background:var(--surface2);padding:3px;border-radius:var(--r-sm);width:fit-content;margin-bottom:16px;border:1px solid var(--border)}
+.tab{padding:6px 13px;border-radius:6px;font-size:12.5px;font-weight:700;cursor:pointer;color:var(--text2);transition:.15s;letter-spacing:-.1px}
+.tab.active{background:#fff;color:var(--ink);box-shadow:var(--shadow-xs)}
+
+/* ── PERIOD PICKER ── */
+.period-sel{display:flex;align-items:center;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.period-sel .fs{width:auto;min-width:110px;font-size:13px;font-weight:700;padding:7px 10px}
+.period-sel-label{font-size:13px;font-weight:700;color:var(--text2)}
+
+/* ── ALLOC ROW ── */
+.alloc-row{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--bg);border-radius:var(--r-sm);border:1px solid var(--border);margin-bottom:6px}
+.alloc-color{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+.alloc-name{flex:1;font-weight:600;font-size:13px;color:var(--ink)}
+.alloc-meta{font-size:12px;color:var(--text2);font-weight:500}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}
+  .topnav{left:0;padding:0 16px}
+  .main{margin-left:0;padding:calc(var(--topbar) + 14px) 14px 80px}
+  .mob-topbar{display:flex}.mob-nav{display:block}
+  .topnav .topnav-title{display:none}
+  .g4{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr}
+  .g23{grid-template-columns:1fr}.g13{grid-template-columns:1fr}
+  .frow{grid-template-columns:1fr}.frow3{grid-template-columns:1fr 1fr}
+  .breal-nums{grid-template-columns:1fr 1fr;width:auto}
+}
+@media(max-width:600px){
+  .g4{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr}.g2{grid-template-columns:1fr}
+  .span2{grid-column:span 1}.ph{flex-direction:column;align-items:flex-start}
+  .frow3{grid-template-columns:1fr}.modal-lg,.modal-xl{width:100%}
+  .breal-row{flex-direction:column;align-items:flex-start}.breal-nums{width:100%;margin-top:8px}
+}
+
+.c-green{color:var(--green)}.c-red{color:var(--red)}.c-amber{color:var(--amber)}.c-blue{color:var(--blue)}.c-violet{color:var(--violet)}.c-teal{color:var(--teal)}
+.fw7{font-weight:700}.fw8{font-weight:800}
+.sep{border:none;border-top:1px solid var(--border);margin:14px 0}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:100px;font-size:11.5px;font-weight:700}
+</style>
+</head>
+<body>
+
+<!-- ═══════ AUTH WALL ═══════ -->
+<div id="auth-wall" style="display:none;position:fixed;inset:0;background:var(--bg);z-index:999;flex-direction:column;align-items:center;justify-content:center;gap:20px">
+  <div style="background:var(--surface);border-radius:20px;padding:40px 48px;text-align:center;box-shadow:var(--shadow-lg);border:1px solid var(--border);max-width:400px;width:90%">
+    <div style="width:56px;height:56px;background:var(--blue);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 16px;box-shadow:0 4px 14px rgba(39,86,245,.35)">💎</div>
+    <div style="font-size:20px;font-weight:800;color:var(--ink);margin-bottom:6px;letter-spacing:-.3px">Laksma's Asset Management</div>
+    <div style="font-size:13px;color:var(--text2);margin-bottom:28px;font-weight:500">Sign in to access your personal finance dashboard</div>
+    <button onclick="signIn()" class="btn btn-primary" style="width:100%;font-size:14px;padding:11px 20px;justify-content:center;gap:10px">
+      Sign in with Google
+    </button>
+    <div id="auth-error" style="display:none;margin-top:12px;font-size:12px;color:var(--red);font-weight:600;background:var(--red-lt);padding:8px 12px;border-radius:var(--r-xs)"></div>
+    <div style="font-size:11px;color:var(--text3);margin-top:20px;font-weight:500">Your data is private and securely stored.</div>
+  </div>
+</div>
+
+<!-- ═══════ SIDEBAR ═══════ -->
+<nav class="sidebar" id="sidebar">
+  <div class="sb-head">
+    <div class="brand">
+      <div class="brand-ico">💎</div>
+      <div><div class="brand-title">Laksma's Asset<br>Management</div><div class="brand-sub">v3.1.0 · Personal Finance</div></div>
+    </div>
+    <div class="nav-sec">Overview</div>
+    <div class="nav-item active" data-page="dashboard" onclick="nav('dashboard',this)"><span class="ni">🏠</span>Dashboard</div>
+    <div class="nav-item" data-page="transactions" onclick="nav('transactions',this)"><span class="ni">↕</span>Transactions</div>
+    <div class="nav-item" data-page="reports" onclick="nav('reports',this)"><span class="ni">📅</span>Monthly Reports</div>
+    <div class="nav-sec">Money</div>
+    <div class="nav-item" data-page="accounts" onclick="nav('accounts',this)"><span class="ni">🏦</span>Accounts & Cards</div>
+    <div class="nav-item" data-page="budget" onclick="nav('budget',this)"><span class="ni">🎯</span>Budget & Income</div>
+    <div class="nav-item" data-page="investments" onclick="nav('investments',this)"><span class="ni">📈</span>Investments</div>
+    <div class="nav-sec">Tools</div>
+    <div class="nav-item" data-page="suggestion" onclick="nav('suggestion',this)"><span class="ni">🤔</span>Buy or Not?</div>
+    <div class="nav-item" data-page="scanner" onclick="nav('scanner',this)"><span class="ni">📷</span>Scan Receipt / Mutasi</div>
+  </div>
+  <div class="sb-rates">
+    <div class="rates-head"><span class="rates-lbl">Exchange Rates <span class="rate-live"></span></span><span class="rates-edit" onclick="openModal('m-rates')">Edit</span></div>
+    <div id="rates-list"></div>
+  </div>
+  <div class="sb-footer" id="rate-time">—</div>
+</nav>
+<div class="sb-overlay" id="sbOverlay" onclick="closeSidebar()"></div>
+
+<!-- ═══════ TOP NAV BAR ═══════ -->
+<div class="topnav" id="topnav">
+  <div class="topnav-left">
+    <button onclick="toggleSidebar()" style="display:none;background:none;border:none;font-size:20px;cursor:pointer;color:var(--text);width:32px;height:32px;align-items:center;justify-content:center;border-radius:7px" id="mob-menu-btn">☰</button>
+    <div class="topnav-title" id="topnav-title">Dashboard</div>
+  </div>
+  <div class="topnav-right">
+    <button class="btn btn-primary btn-sm" onclick="openModal('m-txn')">+ Transaction</button>
+    <div style="position:relative">
+      <div class="bell-btn" onclick="toggleNotifPanel()">
+        🔔
+        <div class="bell-badge" id="bell-badge" style="display:none">0</div>
+      </div>
+      <div class="notif-panel" id="notif-panel">
+        <div class="np-head">Notifications <span class="np-clear" onclick="clearNotifs()">Clear all</span></div>
+        <div id="notif-list"><div class="np-empty">No notifications</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ MAIN ═══════ -->
+<main class="main">
+
+<!-- ── DASHBOARD ── -->
+<div class="page active" id="p-dashboard">
+  <div class="ph">
+    <div><h1 id="greet">Good morning 👋</h1><p>Complete financial overview — <span id="today-date"></span></p></div>
+    <div class="ph-r">
+      <button class="btn btn-ghost btn-sm" onclick="openModal('m-balance-check')">📋 Weekly Balance</button>
+    </div>
+  </div>
+  <div class="g4">
+    <div class="card"><div class="card-lbl">Net Worth</div><div class="card-val" id="d-nw">Rp 0</div><div class="card-sub">All assets combined</div></div>
+    <div class="card"><div class="card-lbl">Liquid Balance</div><div class="card-val" id="d-liquid">Rp 0</div><div class="card-sub" id="d-krw-eq">Accounts & cash</div></div>
+    <div class="card"><div class="card-lbl">Month Spending</div><div class="card-val" id="d-spend">Rp 0</div><div class="card-sub" id="d-bud-left">—</div></div>
+    <div class="card"><div class="card-lbl">Investment Value</div><div class="card-val" id="d-inv">Rp 0</div><div class="card-sub" id="d-inv-gl">± Rp 0</div></div>
+  </div>
+  <div id="d-banners"></div>
+  <div class="g2">
+    <div class="card"><div class="sec-title">Accounts</div><div id="d-accounts"></div></div>
+    <div class="card"><div class="sec-title">Budget Overview</div><div id="d-budget-mini"></div></div>
+  </div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <div class="sec-title" style="margin:0">Recent Transactions</div>
+      <button class="btn btn-ghost btn-sm" onclick="nav('transactions',null)">View all →</button>
+    </div>
+    <div class="tbl-wrap"><table><thead><tr><th>Description</th><th>Category</th><th>Date</th><th style="text-align:right">Amount</th></tr></thead><tbody id="d-recent"></tbody></table></div>
+  </div>
+</div>
+
+<!-- ── TRANSACTIONS ── -->
+<div class="page" id="p-transactions">
+  <div class="ph">
+    <div><h1>Transactions</h1><p>Current month — <span id="txn-month-label"></span></p></div>
+    <div class="ph-r">
+      <button class="btn btn-ghost btn-sm" onclick="openModal('m-scanner-quick')">📷 Scan</button>
+      <button class="btn btn-primary" onclick="openModal('m-txn')">+ Add Transaction</button>
+    </div>
+  </div>
+  <div class="tabs">
+    <div class="tab active" onclick="ftxn('all',this)">All</div>
+    <div class="tab" onclick="ftxn('income',this)">Income</div>
+    <div class="tab" onclick="ftxn('expense',this)">Expense</div>
+    <div class="tab" onclick="ftxn('remittance',this)">Remittance</div>
+    <div class="tab" onclick="ftxn('transfer',this)">Transfer</div>
+  </div>
+  <div class="card"><div class="tbl-wrap"><table>
+    <thead><tr><th>Description</th><th>Category</th><th>Payment</th><th>Date</th><th style="text-align:right">Amount</th><th></th></tr></thead>
+    <tbody id="txn-tbody"></tbody>
+  </table></div></div>
+</div>
+
+<!-- ── MONTHLY REPORTS ── -->
+<div class="page" id="p-reports">
+  <div class="ph">
+    <div><h1>Monthly Reports</h1><p>Recap & budget realization in one place</p></div>
+  </div>
+  <div class="tabs">
+    <div class="tab active" onclick="switchReportTab('recap',this)">📅 Monthly Recap</div>
+    <div class="tab" onclick="switchReportTab('realization',this)">📊 Budget Realization</div>
+  </div>
+  <div class="period-sel">
+    <span class="period-sel-label">Period:</span>
+    <select class="fs" id="report-month-sel" onchange="renderReports()"></select>
+    <select class="fs" id="report-year-sel" onchange="renderReports()"></select>
+  </div>
+  <div id="rt-recap">
+    <div class="g4" id="recap-stats"></div>
+    <div class="g2">
+      <div class="card"><div class="sec-title">Income vs Expense</div><div id="recap-in-ex"></div></div>
+      <div class="card"><div class="sec-title">By Category</div><div id="recap-by-cat"></div></div>
+    </div>
+    <div class="card">
+      <div class="sec-title">All Transactions</div>
+      <div class="tbl-wrap"><table><thead><tr><th>Description</th><th>Category</th><th>Date</th><th style="text-align:right">Amount</th></tr></thead><tbody id="recap-txn-body"></tbody></table></div>
+    </div>
+  </div>
+  <div id="rt-realization" style="display:none">
+    <div class="g3" id="real-summary"></div>
+    <div class="card"><div class="sec-title">Category Breakdown</div><div id="real-table"></div></div>
+  </div>
+</div>
+
+<!-- ── ACCOUNTS ── -->
+<div class="page" id="p-accounts">
+  <div class="ph">
+    <div><h1>Accounts & Cards</h1><p>Banks, e-wallets, credit cards</p></div>
+    <div class="ph-r">
+      <button class="btn btn-ghost" onclick="openModal('m-acc')">+ Account</button>
+      <button class="btn btn-primary" onclick="openModal('m-cc')">+ Credit Card</button>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="sec-title">🇮🇩 IDR Accounts</div><div id="acc-idr"></div></div>
+    <div class="card"><div class="sec-title">🌏 Foreign Accounts</div><div id="acc-foreign"></div></div>
+  </div>
+  <div class="card"><div class="sec-title">💳 Credit Cards</div><div id="cc-list"></div></div>
+</div>
+
+<!-- ── BUDGET & INCOME ── -->
+<div class="page" id="p-budget">
+  <div class="ph">
+    <div><h1>Budget & Income</h1><p>Set your monthly income and spending limits</p></div>
+    <div class="ph-r"><button class="btn btn-primary" onclick="openModal('m-bud')">+ Add Budget</button></div>
+  </div>
+  <div class="bud-income-card">
+    <div class="bud-income-title">💰 Monthly Income</div>
+    <div class="frow" style="margin-bottom:0">
+      <div class="fg" style="margin-bottom:0">
+        <label class="fl" style="color:var(--blue)">Income Amount</label>
+        <div class="cg">
+          <input class="fi" id="bud-income" type="number" placeholder="0" oninput="saveBudIncome()">
+          <select class="fs" id="bud-income-cur" onchange="saveBudIncome()"><option>IDR</option><option>KRW</option><option>USD</option><option>SGD</option><option>EUR</option></select>
+        </div>
+      </div>
+      <div class="fg" style="margin-bottom:0">
+        <label class="fl" style="color:var(--blue)">Income in IDR</label>
+        <div class="fi" id="bud-income-idr" style="background:var(--blue-lt);border-color:var(--blue-md);font-weight:800;color:var(--blue);display:flex;align-items:center">—</div>
+      </div>
+    </div>
+  </div>
+  <div class="g3" style="margin-bottom:18px">
+    <div class="card"><div class="card-lbl">Total Budgeted</div><div class="card-val" id="bud-total-val">Rp 0</div><div class="card-sub" id="bud-vs-inc">of income</div></div>
+    <div class="card"><div class="card-lbl">Spent (MTD)</div><div class="card-val" id="bud-spent-val">Rp 0</div><div class="card-sub" id="bud-spent-pct">—</div></div>
+    <div class="card"><div class="card-lbl">Remaining Budget</div><div class="card-val" id="bud-remaining">Rp 0</div><div class="card-sub" id="bud-remaining-pct">—</div></div>
+  </div>
+  <div class="card"><div class="sec-title">Budget Categories</div><div id="bud-list"></div></div>
+</div>
+
+<!-- ── INVESTMENTS ── -->
+<div class="page" id="p-investments">
+  <div class="ph">
+    <div><h1>Investments</h1><p>Track all your investment positions</p></div>
+    <div class="ph-r"><button class="btn btn-primary" onclick="openModal('m-inv')">+ Add Investment</button></div>
+  </div>
+  <div class="g4">
+    <div class="card" style="border-left:4px solid var(--blue)"><div class="card-lbl">Total Invested</div><div class="card-val" id="inv-cap">Rp 0</div><div class="card-sub">Capital deployed</div></div>
+    <div class="card" style="border-left:4px solid var(--teal)"><div class="card-lbl">Current Value</div><div class="card-val" id="inv-cur">Rp 0</div><div class="card-sub">Market value</div></div>
+    <div class="card" style="border-left:4px solid var(--green)"><div class="card-lbl">Total G/L</div><div class="card-val" id="inv-gl">Rp 0</div><div class="card-sub" id="inv-gl-pct">0% return</div></div>
+    <div class="card" style="border-left:4px solid var(--violet)"><div class="card-lbl">Positions</div><div class="card-val" id="inv-count">0</div><div class="card-sub">Active</div></div>
+  </div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px">
+      <div class="sec-title" style="margin:0">Portfolio</div>
+      <div class="tabs" style="margin:0">
+        <div class="tab active" onclick="finv('all',this)">All</div>
+        <div class="tab" onclick="finv('Reksadana',this)">Reksadana</div>
+        <div class="tab" onclick="finv('Saham',this)">Saham</div>
+        <div class="tab" onclick="finv('Crypto',this)">Crypto</div>
+        <div class="tab" onclick="finv('Obligasi',this)">Obligasi</div>
+        <div class="tab" onclick="finv('Other',this)">Lainnya</div>
+      </div>
+    </div>
+    <div id="inv-list"></div>
+  </div>
+</div>
+
+<!-- ── SUGGESTION ── -->
+<div class="page" id="p-suggestion">
+  <div class="ph"><div><h1>Buy or Not? 🤔</h1><p>Get a smart recommendation before spending</p></div></div>
+  <div class="g2">
+    <div class="card">
+      <div class="sec-title">Purchase Details</div>
+      <div class="fg"><label class="fl">What do you want to buy?</label><input class="fi" id="sg-item" placeholder="e.g. iPhone 16, Sneakers, Laptop…"></div>
+      <div class="fg"><label class="fl">Price</label>
+        <div class="cg"><input class="fi" id="sg-price" type="number" placeholder="0" oninput="calcSugg()"><select class="fs" id="sg-cur" onchange="calcSugg()"><option>IDR</option><option>KRW</option><option>USD</option><option>SGD</option></select></div>
+      </div>
+      <div class="fg"><label class="fl">Category</label><select class="fs" id="sg-cat" onchange="calcSugg()"><option value="want">Want (non-essential)</option><option value="need">Need (essential)</option><option value="investment">Investment/Asset</option></select></div>
+      <div class="fg"><label class="fl">Compare against</label><select class="fs" id="sg-cmp"><option value="savings">Liquid savings</option><option value="budget">Monthly budget left</option><option value="networth">Net worth</option></select></div>
+      <button class="btn btn-primary" style="width:100%" onclick="calcSugg()">Analyze →</button>
+    </div>
+    <div>
+      <div id="sg-result" style="margin-bottom:14px"></div>
+      <div class="card">
+        <div class="card-lbl">Your Financial Snapshot</div>
+        <div style="margin-top:8px;display:flex;flex-direction:column;gap:6px">
+          <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:500"><span style="color:var(--text2)">Liquid savings</span><span class="fw7" id="sg-liq">—</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:500"><span style="color:var(--text2)">Budget left (MTD)</span><span class="fw7" id="sg-budleft">—</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:500"><span style="color:var(--text2)">Net worth</span><span class="fw7" id="sg-nw">—</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── SCANNER ── -->
+<div class="page" id="p-scanner">
+  <div class="ph"><div><h1>Scan Receipt / Mutasi</h1><p>Upload photo — AI extracts & imports transactions</p></div></div>
+  <div class="g2">
+    <div class="card">
+      <div class="sec-title">Upload Image</div>
+      <div class="file-drop" id="fd-main" onclick="document.getElementById('fi-main').click()">
+        <input type="file" id="fi-main" accept="image/*" onchange="doScan(event)" style="display:none">
+        <div class="fd-ico">📷</div>
+        <div class="fd-title">Click or drag & drop</div>
+        <div class="fd-sub">Receipt photo or bank mutasi screenshot</div>
+      </div>
+      <div id="scan-preview" style="margin-top:12px;display:none">
+        <img id="scan-img" style="width:100%;border-radius:var(--r-sm);border:1px solid var(--border)">
+      </div>
+      <div id="scan-loading" style="display:none;text-align:center;padding:24px;color:var(--text2)">
+        <div style="font-size:28px;margin-bottom:8px">🔍</div>
+        <div style="font-weight:600">AI is reading the image…</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="sec-title">Extracted Transactions</div>
+      <div id="scan-results"><div style="padding:28px;text-align:center;color:var(--text3)"><div style="font-size:28px;margin-bottom:6px">📄</div><div style="font-weight:600">Upload an image to start</div></div></div>
+      <div id="scan-import" style="display:none;margin-top:12px">
+        <button class="btn btn-primary" style="width:100%" onclick="importScan()">✓ Import All Transactions</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<!-- ═══════ MOBILE NAV ═══════ -->
+<nav class="mob-nav">
+  <div class="mob-nav-inner">
+    <div class="mob-ni active" data-page="dashboard" onclick="nav('dashboard',this)"><div class="mob-ni-ico">🏠</div>Home</div>
+    <div class="mob-ni" data-page="transactions" onclick="nav('transactions',this)"><div class="mob-ni-ico">↕</div>Txns</div>
+    <div class="mob-ni" data-page="budget" onclick="nav('budget',this)"><div class="mob-ni-ico">🎯</div>Budget</div>
+    <div class="mob-ni" data-page="investments" onclick="nav('investments',this)"><div class="mob-ni-ico">📈</div>Invest</div>
+    <div class="mob-ni" data-page="scanner" onclick="nav('scanner',this)"><div class="mob-ni-ico">📷</div>Scan</div>
+  </div>
+</nav>
+
+<!-- ═══════ MODALS ═══════ -->
+
+<!-- ADD TRANSACTION -->
+<div class="modal-bg" id="m-txn"><div class="modal modal-lg">
+  <div class="mh"><div class="mt">Add Transaction</div><button class="xbtn" onclick="closeModal('m-txn')">✕</button></div>
+  <div class="frow">
+    <div class="fg"><label class="fl">Type</label><select class="fs" id="t-type" onchange="onTypeChange()"><option value="expense">Expense</option><option value="income">Income</option><option value="remittance">Remittance</option><option value="transfer">Transfer</option></select></div>
+    <div class="fg"><label class="fl">Date</label><input class="fi" id="t-date" type="date"></div>
+  </div>
+  <div class="fg"><label class="fl">Description</label><input class="fi" id="t-desc" placeholder="e.g. Makan siang di Warteg, Gaji Februari…" oninput="autoCat()"></div>
+  <div id="t-normal">
+    <div class="frow">
+      <div class="fg"><label class="fl">Amount</label><div class="cg"><input class="fi" id="t-amt" type="number" placeholder="0"><select class="fs" id="t-cur"><option>IDR</option><option>KRW</option><option>USD</option><option>SGD</option><option>EUR</option><option>JPY</option></select></div></div>
+      <div class="fg"><label class="fl">Category</label><select class="fs" id="t-cat" onchange="onCatChange()"><option>Food & Drinks</option><option>Transport</option><option>Shopping</option><option>Rent & Utilities</option><option>Health</option><option>Entertainment</option><option>Education</option><option>Salary</option><option>Bonus</option><option>Investment</option><option>Credit Card Payment</option><option>Remittance Fee</option><option>Misc</option><option>Other</option></select></div>
+    </div>
+    <div class="fg" id="t-other-desc-wrap" style="display:none"><label class="fl">Other — Description</label><input class="fi" id="t-other-desc" placeholder="Describe this transaction…"></div>
+  </div>
+  <div id="t-remit" style="display:none">
+    <div class="info-box">✈️ <span>Enter the amount sent and received — rate & fee will be auto-calculated.</span></div>
+    <div class="frow">
+      <div class="fg"><label class="fl">Amount Sent</label><div class="cg"><input class="fi" id="r-sent" type="number" placeholder="0" oninput="calcRemit()"><select class="fs" id="r-sent-cur" onchange="calcRemit()"><option>KRW</option><option>USD</option><option>SGD</option><option>EUR</option><option>IDR</option></select></div></div>
+      <div class="fg"><label class="fl">Amount Received</label><div class="cg"><input class="fi" id="r-rcv" type="number" placeholder="0" oninput="calcRemit()"><select class="fs" id="r-rcv-cur" onchange="calcRemit()"><option>IDR</option><option>KRW</option><option>USD</option></select></div></div>
+    </div>
+    <div class="fg"><label class="fl">Admin Fee (auto-calculated — override if needed)</label><div class="cg"><input class="fi" id="r-fee" type="number" placeholder="0"><select class="fs" id="r-fee-cur"><option>IDR</option><option>KRW</option></select></div></div>
+    <div id="remit-calc-out" style="display:none;background:var(--bg);border-radius:var(--r-sm);padding:12px 14px;border:1px solid var(--border);margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:4px"><span style="color:var(--text2)">Effective Rate</span><span id="rc-rate" class="c-blue">—</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600"><span style="color:var(--text2)">Fee Deducted</span><span id="rc-fee" class="c-red">—</span></div>
+    </div>
+    <div class="fg"><label class="fl">Service Used</label><input class="fi" id="r-service" placeholder="e.g. Wise, Remitly, BNI Remittance…"></div>
+  </div>
+  <div class="frow">
+    <div class="fg"><label class="fl">Payment Method</label><select class="fs" id="t-pay" onchange="onPayChange()"><option value="cash">Cash</option><option value="bank">Bank Account</option><option value="ewallet">E-Wallet</option><option value="cc">Credit Card</option></select></div>
+    <div class="fg"><label class="fl">Account / Card</label><select class="fs" id="t-account"><option value="">— Select —</option></select></div>
+  </div>
+  <div id="t-cc-warn" style="display:none" class="warn-box">💳 <span>Credit card transactions need confirmation in 2–3 days.</span></div>
+  <div class="fg"><label class="fl">Notes (optional)</label><input class="fi" id="t-notes" placeholder="Any extra notes…"></div>
+  <details style="margin-bottom:12px">
+    <summary style="cursor:pointer;font-size:12.5px;font-weight:700;color:var(--blue);padding:8px 0">📷 Or upload a receipt to auto-fill</summary>
+    <div style="margin-top:8px">
+      <div class="file-drop" style="padding:16px" onclick="document.getElementById('fi-txn').click()">
+        <input type="file" id="fi-txn" accept="image/*" onchange="doScanInline(event)" style="display:none">
+        <div style="font-size:22px;margin-bottom:4px">📷</div>
+        <div style="font-size:12px;font-weight:600;color:var(--text2)">Upload receipt / mutasi screenshot</div>
+      </div>
+      <div id="scan-inline-loading" style="display:none;text-align:center;padding:10px;font-size:12px;color:var(--text2)">Reading… please wait</div>
+    </div>
+  </details>
+  <div class="fa"><button class="btn btn-ghost" onclick="closeModal('m-txn')">Cancel</button><button class="btn btn-primary" onclick="saveTxn()">Save</button></div>
+</div></div>
+
+<!-- ADD ACCOUNT -->
+<div class="modal-bg" id="m-acc"><div class="modal">
+  <div class="mh"><div class="mt">Add Account</div><button class="xbtn" onclick="closeModal('m-acc')">✕</button></div>
+  <div class="fg"><label class="fl">Account Name</label><input class="fi" id="a-name" placeholder="e.g. BCA Tabungan, Kakaobank"></div>
+  <div class="frow">
+    <div class="fg"><label class="fl">Bank / Wallet</label><input class="fi" id="a-bank" placeholder="e.g. BCA, Kakaobank, GoPay, Wise…"></div>
+    <div class="fg"><label class="fl">Currency</label><select class="fs" id="a-cur"><option>IDR</option><option>KRW</option><option>USD</option><option>SGD</option><option>EUR</option><option>JPY</option></select></div>
+  </div>
+  <div class="frow">
+    <div class="fg"><label class="fl">Current Balance</label><input class="fi" id="a-bal" type="number" placeholder="0"></div>
+    <div class="fg"><label class="fl">Type</label><select class="fs" id="a-type"><option>Savings</option><option>Checking</option><option>E-wallet</option><option>Deposit</option></select></div>
+  </div>
+  <div class="fa"><button class="btn btn-ghost" onclick="closeModal('m-acc')">Cancel</button><button class="btn btn-primary" onclick="saveAcc()">Save</button></div>
+</div></div>
+
+<!-- ADD CREDIT CARD -->
+<div class="modal-bg" id="m-cc"><div class="modal">
+  <div class="mh"><div class="mt">Add Credit Card</div><button class="xbtn" onclick="closeModal('m-cc')">✕</button></div>
+  <div class="fg"><label class="fl">Card Name</label><input class="fi" id="cc-name" placeholder="e.g. BCA Visa Platinum"></div>
+  <div class="frow">
+    <div class="fg"><label class="fl">Bank</label><input class="fi" id="cc-bank" placeholder="e.g. BCA, Mandiri, CIMB"></div>
+    <div class="fg"><label class="fl">Billing Date (day)</label><input class="fi" id="cc-bill" type="number" placeholder="25" min="1" max="31"></div>
+  </div>
+  <div class="frow">
+    <div class="fg"><label class="fl">Credit Limit</label><div class="cg"><input class="fi" id="cc-limit" type="number" placeholder="0"><select class="fs" id="cc-cur"><option>IDR</option><option>USD</option></select></div></div>
+    <div class="fg"><label class="fl">Balance Used</label><input class="fi" id="cc-used" type="number" placeholder="0"></div>
+  </div>
+  <div class="fa"><button class="btn btn-ghost" onclick="closeModal('m-cc')">Cancel</button><button class="btn btn-primary" onclick="saveCC()">Save</button></div>
+</div></div>
+
+<!-- ADD BUDGET -->
+<div class="modal-bg" id="m-bud"><div class="modal">
+  <div class="mh"><div class="mt">Add Budget</div><button class="xbtn" onclick="closeModal('m-bud')">✕</button></div>
+  <div id="m-bud-income-warn" style="display:none" class="warn-box">⚠️ <span>Set your monthly income first to use % mode.</span></div>
+  <div class="fg"><label class="fl">Category</label>
+    <select class="fs" id="b-cat"><option>Food & Drinks</option><option>Transport</option><option>Shopping</option><option>Rent & Utilities</option><option>Health</option><option>Entertainment</option><option>Education</option><option>Other</option></select>
+  </div>
+  <div class="fg"><label class="fl">Budget Mode</label>
+    <select class="fs" id="b-mode" onchange="toggleBMode()"><option value="amount">Fixed Amount</option><option value="pct">% of Monthly Income</option></select>
+  </div>
+  <div id="b-amt-f" class="fg"><label class="fl">Monthly Limit</label><div class="cg"><input class="fi" id="b-amt" type="number" placeholder="0"><select class="fs" id="b-cur"><option>IDR</option><option>KRW</option><option>USD</option><option>SGD</option></select></div></div>
+  <div id="b-pct-f" class="fg" style="display:none">
+    <label class="fl">% of Monthly Income</label>
+    <input class="fi" id="b-pct" type="number" placeholder="e.g. 20" min="1" max="100" oninput="previewBudPct()">
+    <div id="b-pct-prev" style="font-size:12px;color:var(--blue);margin-top:5px;font-weight:700;min-height:18px"></div>
+  </div>
+  <div class="fg"><label class="fl">Description (optional — e.g. for Other)</label><input class="fi" id="b-other-desc" placeholder="Describe this budget…"></div>
+  <div class="fa"><button class="btn btn-ghost" onclick="closeModal('m-bud')">Cancel</button><button class="btn btn-primary" onclick="saveBud()">Save Budget</button></div>
+</div></div>
+
+<!-- ADD INVESTMENT -->
+<div class="modal-bg" id="m-inv"><div class="modal modal-lg">
+  <div class="mh"><div class="mt">Add Investment</div><button class="xbtn" onclick="closeModal('m-inv')">✕</button></div>
+  <div class="fg"><label class="fl">Investment Name</label><input class="fi" id="i-name" placeholder="e.g. BBCA, Reksa Dana Schroder, BTC, ORI024…"></div>
+  <div class="frow">
+    <div class="fg"><label class="fl">Type</label><select class="fs" id="i-type" onchange="toggleInvOther()"><option>Reksadana</option><option>Saham</option><option>Crypto</option><option>Obligasi / SBN</option><option>Deposito</option><option>Emas</option><option>P2P Lending</option><option>Other</option></select></div>
+    <div class="fg"><label class="fl">Platform</label><select class="fs" id="i-platform">
+      <optgroup label="Reksadana / Saham"><option>Bibit</option><option>Bareksa</option><option>IPOT</option><option>Ajaib</option><option>Stockbit</option><option>MOST Mandiri</option><option>BNI Sekuritas</option><option>BRI Danareksa</option></optgroup>
+      <optgroup label="Crypto"><option>Indodax</option><option>Pintu</option><option>Tokocrypto</option><option>Binance</option><option>Coinbase</option></optgroup>
+      <optgroup label="Gov Bonds"><option>PRIMA (RI)</option><option>e-SBN Mandiri</option><option>BCA</option></optgroup>
+      <optgroup label="Other"><option>Pluang</option><option>Pegadaian Digital</option><option>Other</option></optgroup>
+    </select></div>
+  </div>
+  <div id="i-other-f" class="fg" style="display:none"><label class="fl">Other Type — Description</label><input class="fi" id="i-other" placeholder="Describe this investment type…"></div>
+  <div class="frow">
+    <div class="fg"><label class="fl">Amount Invested</label><div class="cg"><input class="fi" id="i-invested" type="number" placeholder="0"><select class="fs" id="i-cur"><option>IDR</option><option>KRW</option><option>USD</option><option>SGD</option></select></div></div>
+    <div class="fg"><label class="fl">Current Value (same currency)</label><input class="fi" id="i-current" type="number" placeholder="0"></div>
+  </div>
+  <div class="fg"><label class="fl">Date of First Purchase</label><input class="fi" id="i-date" type="date"></div>
+  <div class="fa"><button class="btn btn-ghost" onclick="closeModal('m-inv')">Cancel</button><button class="btn btn-primary" onclick="saveInv()">Save</button></div>
+</div></div>
+
+<!-- UPDATE INVESTMENT VALUE -->
+<div class="modal-bg" id="m-inv-upd"><div class="modal">
+  <div class="mh"><div class="mt">Update Investment Value</div><button class="xbtn" onclick="closeModal('m-inv-upd')">✕</button></div>
+  <div id="upd-inv-label" style="font-weight:700;color:var(--text2);margin-bottom:12px"></div>
+  <div class="fg"><label class="fl">New Current Value</label><div class="cg"><input class="fi" id="upd-val" type="number" placeholder="0"><select class="fs" id="upd-cur"><option>IDR</option><option>KRW</option><option>USD</option><option>SGD</option></select></div></div>
+  <div class="fa"><button class="btn btn-ghost" onclick="closeModal('m-inv-upd')">Cancel</button><button class="btn btn-primary" onclick="saveInvUpd()">Update</button></div>
+</div></div>
+
+<!-- WEEKLY BALANCE CHECK -->
+<div class="modal-bg" id="m-balance-check"><div class="modal modal-lg">
+  <div class="mh"><div class="mt">📋 Weekly Balance Submission</div><button class="xbtn" onclick="closeModal('m-balance-check')">✕</button></div>
+  <div class="info-box">📊 <span>Enter your actual account balances. Any difference vs recorded will be auto-logged as a Misc transaction.</span></div>
+  <div id="balance-check-list"></div>
+  <div class="fa"><button class="btn btn-ghost" onclick="closeModal('m-balance-check')">Cancel</button><button class="btn btn-primary" onclick="submitBalances()">Submit & Reconcile</button></div>
+</div></div>
+
+<!-- CUSTOMIZE RATES -->
+<div class="modal-bg" id="m-rates"><div class="modal">
+  <div class="mh"><div class="mt">Customize Exchange Rates</div><button class="xbtn" onclick="closeModal('m-rates')">✕</button></div>
+  <div class="info-box">ℹ️ <span>Rates are auto-fetched. Override manually if needed.</span></div>
+  <div id="rates-edit-list"></div>
+  <div class="fg" style="margin-top:12px">
+    <label class="fl">Add currency pair</label>
+    <div style="display:flex;gap:8px">
+      <select class="fs" id="rate-new-cur" style="width:auto;min-width:90px"></select>
+      <button class="btn btn-soft btn-sm" onclick="addRateCur()">Add</button>
+    </div>
+  </div>
+  <div class="fa"><button class="btn btn-ghost" onclick="closeModal('m-rates')">Cancel</button><button class="btn btn-primary" onclick="saveRates()">Save Rates</button></div>
+</div></div>
+
+<!-- CC CONFIRM -->
+<div class="modal-bg" id="m-cc-confirm"><div class="modal">
+  <div class="mh"><div class="mt">Confirm Credit Card Transaction</div><button class="xbtn" onclick="closeModal('m-cc-confirm')">✕</button></div>
+  <div id="cc-confirm-info" style="margin-bottom:14px;font-size:13px;color:var(--text2);font-weight:500"></div>
+  <div class="fg"><label class="fl">Bank-confirmed amount</label><div class="cg"><input class="fi" id="cc-confirm-amt" type="number" placeholder="0"><select class="fs" id="cc-confirm-cur"><option>IDR</option><option>USD</option></select></div></div>
+  <div class="fa"><button class="btn btn-ghost" onclick="closeModal('m-cc-confirm')">Later</button><button class="btn btn-primary" onclick="confirmCC()">Confirm & Update</button></div>
+</div></div>
+
+<!-- SCANNER QUICK -->
+<div class="modal-bg" id="m-scanner-quick"><div class="modal modal-xl">
+  <div class="mh"><div class="mt">📷 Quick Scan</div><button class="xbtn" onclick="closeModal('m-scanner-quick')">✕</button></div>
+  <div class="g2" style="margin-bottom:0">
+    <div>
+      <div class="file-drop" style="padding:20px" onclick="document.getElementById('fi-quick').click()">
+        <input type="file" id="fi-quick" accept="image/*" onchange="doScanQuick(event)" style="display:none">
+        <div class="fd-ico">📷</div><div class="fd-title">Upload receipt or mutasi</div>
+      </div>
+      <div id="q-loading" style="display:none;text-align:center;padding:16px;font-size:13px;color:var(--text2);font-weight:600">🔍 Reading…</div>
+      <div id="q-preview" style="margin-top:10px;display:none"><img id="q-img" style="width:100%;border-radius:var(--r-sm);border:1px solid var(--border)"></div>
+    </div>
+    <div>
+      <div id="q-results"><div style="text-align:center;padding:28px;color:var(--text3);font-weight:600">Upload to see results</div></div>
+      <div id="q-import" style="display:none;margin-top:10px"><button class="btn btn-primary" style="width:100%" onclick="importQuickScan()">✓ Import All</button></div>
+    </div>
+  </div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════
+// ══════════════════════════════════════════════
+// SUPABASE CONFIG — fill in your own values here
+// ══════════════════════════════════════════════
+const SUPA_URL = 'https://ewmlbegohndglxnvzlfg.supabase.co';
+const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV3bWxiZWdvaG5kZ2x4bnZ6bGZnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM4MzE4MDEsImV4cCI6MjA4OTQwNzgwMX0.ol96YtoRQsTbxZ2YuVjRSb-hJjHui9P16QXRRGjV9Mg';
+const sb = supabase.createClient(SUPA_URL, SUPA_KEY);
+let currentUserId = null;
+let saveTimer = null;
+
+// ══════════════════════════════════════════════
+// AUTH FUNCTIONS
+// ══════════════════════════════════════════════
+async function signIn() {
+  const { error } = await sb.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: window.location.origin }
+  });
+  if (error) {
+    const errEl = document.getElementById('auth-error');
+    errEl.textContent = 'Sign in failed: ' + error.message;
+    errEl.style.display = 'block';
+  }
+}
+async function signOut() {
+  await sb.auth.signOut();
+  currentUserId = null;
+  localStorage.removeItem(KEY);
+  window.location.reload();
+}
+
+// ══════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════
+const KEY = 'laksma_v3';
+let S = JSON.parse(localStorage.getItem(KEY)||'{}');
+const def = {
+  accounts:[], creditCards:[], investments:[], budgets:[],
+  transactions:{},
+  notifications:[],
+  rates:{KRW:11.5,USD:16500,SGD:12200,EUR:17800,JPY:110},
+  budgetIncome:0, budgetIncomeCur:'IDR',
+  rateCurrencies:['KRW','USD','SGD'],
+  lastBalanceCheck:0,
+  ccPending:[],
+  lastArchiveCheck:''
+};
+Object.keys(def).forEach(k=>{ if(S[k]===undefined) S[k]=def[k]; });
+delete S.salaryBrackets;
+
+// save() writes to localStorage immediately, then debounces Supabase write
+function save() {
+  localStorage.setItem(KEY, JSON.stringify(S));
+  if (!currentUserId) return;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    await sb.from('user_data').upsert(
+      { user_id: currentUserId, data: S },
+      { onConflict: 'user_id' }
+    );
+  }, 800); // wait 800ms after last change before writing to DB
+}
+
+// Load data from Supabase and merge with defaults
+async function loadFromSupabase(userId) {
+  currentUserId = userId;
+  const { data, error } = await sb
+    .from('user_data')
+    .select('data')
+    .eq('user_id', userId)
+    .single();
+  if (data?.data) {
+    S = { ...def, ...data.data };
+  }
+  // Always re-apply defaults for any missing keys
+  Object.keys(def).forEach(k => { if (S[k] === undefined) S[k] = def[k]; });
+  delete S.salaryBrackets;
+}
+
+const ALL_CURRENCIES = ['IDR','KRW','USD','SGD','EUR','JPY','GBP','MYR','AUD','CNY'];
+
+// ══════════════════════════════════════════════
+// RATES
+// ══════════════════════════════════════════════
+async function fetchRates(){
+  try{
+    const r = await fetch('https://api.exchangerate-api.com/v4/latest/USD');
+    const d = await r.json();
+    S.rates.USD = d.rates.IDR;
+    S.rates.SGD = d.rates.IDR/d.rates.SGD;
+    S.rates.EUR = d.rates.IDR/d.rates.EUR;
+    S.rates.GBP = d.rates.IDR/(d.rates.GBP||1/25000);
+    S.rates.MYR = d.rates.IDR/(d.rates.MYR||1/3500);
+    S.rates.AUD = d.rates.IDR/(d.rates.AUD||1/11000);
+    S.rates.CNY = d.rates.IDR/(d.rates.CNY||1/2300);
+    S.rates.JPY = d.rates.IDR/(d.rates.JPY||1/110);
+    const r2 = await fetch('https://api.exchangerate-api.com/v4/latest/KRW');
+    const d2 = await r2.json();
+    S.rates.KRW = d2.rates.IDR;
+    save();
+  } catch(e){}
+  renderRatesSidebar();
+  document.getElementById('rate-time').textContent='Updated '+new Date().toLocaleTimeString('id-ID');
+}
+function toIDR(amt,cur){ return amt*(S.rates[cur]||1); }
+function fromIDR(amt,cur){ return amt/(S.rates[cur]||1); }
+
+function renderRatesSidebar(){
+  const list = document.getElementById('rates-list');
+  list.innerHTML = S.rateCurrencies.map(c=>`
+    <div class="rate-row">
+      <span class="rate-pair">${c} → IDR</span>
+      <span class="rate-val">${S.rates[c]?.toFixed(c==='JPY'?2:0)||'—'}</span>
+    </div>`).join('');
+}
+
+function renderRatesEdit(){
+  const el = document.getElementById('rates-edit-list');
+  el.innerHTML = S.rateCurrencies.map(c=>`
+    <div style="display:flex;align-items:flex-end;gap:8px;margin-bottom:10px">
+      <div class="fg" style="margin:0;flex:1">
+        <label class="fl">${c} → IDR Rate</label>
+        <input class="fi" id="re-${c}" type="number" step="0.01" value="${S.rates[c]||''}">
+      </div>
+      <button class="btn btn-red btn-sm" onclick="removeRateCur('${c}')" style="flex-shrink:0;margin-bottom:1px">Remove</button>
+    </div>`).join('');
+  const addSel = document.getElementById('rate-new-cur');
+  const available = ALL_CURRENCIES.filter(c => c !== 'IDR' && !S.rateCurrencies.includes(c));
+  addSel.innerHTML = available.length
+    ? available.map(c=>`<option value="${c}">${c}</option>`).join('')
+    : '<option disabled>All added</option>';
+}
+function addRateCur(){
+  const cur = v('rate-new-cur');
+  if(!cur || S.rateCurrencies.includes(cur)) return;
+  S.rateCurrencies.push(cur);
+  save(); renderRatesEdit(); renderRatesSidebar();
+  toast(`${cur} added ✓`);
+}
+function removeRateCur(c){
+  S.rateCurrencies = S.rateCurrencies.filter(x=>x!==c);
+  save(); renderRatesEdit(); renderRatesSidebar();
+  toast(`${c} removed`,'warn');
+}
+function saveRates(){
+  S.rateCurrencies.forEach(c=>{
+    const el = document.getElementById('re-'+c);
+    if(el){ const val=parseFloat(el.value); if(!isNaN(val)&&val>0) S.rates[c]=val; }
+  });
+  save(); closeModal('m-rates'); renderRatesSidebar(); toast('Rates saved ✓');
+}
+
+// ══════════════════════════════════════════════
+// FORMAT
+// ══════════════════════════════════════════════
+function fmt(n,cur='IDR'){
+  const SYM={IDR:'Rp',KRW:'₩',USD:'$',SGD:'S$',EUR:'€',JPY:'¥',GBP:'£',MYR:'RM',AUD:'A$',CNY:'¥'};
+  const sym=SYM[cur]||cur;
+  const abs=Math.abs(n); const sign=n<0?'-':'';
+  if(cur==='IDR'){
+    if(abs>=1e9) return sign+sym+' '+(abs/1e9).toFixed(2)+' M';
+    if(abs>=1e6) return sign+sym+' '+(abs/1e6).toFixed(1)+' jt';
+    return sign+sym+' '+Math.round(abs).toLocaleString('id-ID');
+  }
+  if(cur==='KRW') return sign+sym+' '+Math.round(abs).toLocaleString();
+  return sign+sym+' '+abs.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function fmtFull(n,cur='IDR'){
+  const SYM={IDR:'Rp',KRW:'₩',USD:'$',SGD:'S$',EUR:'€',JPY:'¥',GBP:'£'};
+  const sym=SYM[cur]||cur;
+  return (n<0?'-':'')+sym+' '+Math.abs(Math.round(n)).toLocaleString('id-ID');
+}
+function curMonth(){ return new Date().toISOString().slice(0,7); }
+function txnsOf(ym){ return S.transactions[ym]||[]; }
+function addTxnToMonth(ym,txn){ if(!S.transactions[ym]) S.transactions[ym]=[]; S.transactions[ym].unshift(txn); }
+
+// ══════════════════════════════════════════════
+// MONTH/YEAR PICKER
+// ══════════════════════════════════════════════
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+function buildPeriodPickers(){
+  const mSel = document.getElementById('report-month-sel');
+  const ySel = document.getElementById('report-year-sel');
+  const now = new Date();
+  const curY = now.getFullYear();
+  const curM = now.getMonth();
+  mSel.innerHTML = MONTHS.map((m,i)=>
+    `<option value="${String(i+1).padStart(2,'0')}" ${i===curM?'selected':''}>${m}</option>`
+  ).join('');
+  const startY = Math.min(2026, curY);
+  const endY = Math.max(curY, 2026);
+  ySel.innerHTML = '';
+  for(let y=startY; y<=endY+1; y++){
+    const opt=document.createElement('option');
+    opt.value=y; opt.textContent=y;
+    if(y===curY) opt.selected=true;
+    ySel.appendChild(opt);
+  }
+}
+
+function getReportYM(){
+  const m = document.getElementById('report-month-sel')?.value || String(new Date().getMonth()+1).padStart(2,'0');
+  const y = document.getElementById('report-year-sel')?.value || new Date().getFullYear();
+  return `${y}-${m}`;
+}
+function monthLabel(ym){
+  const [y,m] = ym.split('-');
+  return MONTHS[parseInt(m)-1]+' '+y;
+}
+
+// ══════════════════════════════════════════════
+// NAV
+// ══════════════════════════════════════════════
+const PAGE_NAMES={
+  dashboard:'Dashboard',transactions:'Transactions',reports:'Monthly Reports',
+  accounts:'Accounts & Cards',budget:'Budget & Income',
+  investments:'Investments',suggestion:'Buy or Not?',scanner:'Scanner'
+};
+function nav(page,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('p-'+page).classList.add('active');
+  document.querySelectorAll('.nav-item,.mob-ni').forEach(n=>n.classList.remove('active'));
+  document.querySelectorAll('[data-page="'+page+'"]').forEach(n=>n.classList.add('active'));
+  document.getElementById('topnav-title').textContent = PAGE_NAMES[page]||page;
+  if(window.innerWidth<900) closeSidebar();
+  refresh();
+}
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sbOverlay').classList.toggle('open');
+}
+function closeSidebar(){
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sbOverlay').classList.remove('open');
+}
+
+// ══════════════════════════════════════════════
+// MODAL
+// ══════════════════════════════════════════════
+function openModal(id){
+  document.getElementById(id).classList.add('open');
+  const today = new Date().toISOString().split('T')[0];
+  document.querySelectorAll('#'+id+' input[type=date]').forEach(d=>{ if(!d.value) d.value=today; });
+  if(id==='m-txn'){ fillAccSelect(); onTypeChange(); }
+  if(id==='m-balance-check') renderBalanceCheckList();
+  if(id==='m-rates') renderRatesEdit();
+  if(id==='m-bud'){
+    const hasIncome = (S.budgetIncome||0) > 0;
+    document.getElementById('m-bud-income-warn').style.display = hasIncome ? 'none' : 'flex';
+  }
+}
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-bg').forEach(m=>
+  m.addEventListener('click',e=>{ if(e.target===m) m.classList.remove('open'); })
+);
+
+// ══════════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════════
+let toastTmr;
+function toast(msg,type='ok'){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='toast show '+type;
+  clearTimeout(toastTmr); toastTmr=setTimeout(()=>t.classList.remove('show'),2600);
+}
+
+// ══════════════════════════════════════════════
+// NOTIFICATIONS
+// ══════════════════════════════════════════════
+function addNotif(ico,title,desc){
+  S.notifications.unshift({id:Date.now()+Math.random(),ico,title,desc,time:new Date().toLocaleString('id-ID')});
+  save(); renderNotifs();
+}
+function renderNotifs(){
+  const list=document.getElementById('notif-list');
+  const badge=document.getElementById('bell-badge');
+  if(!S.notifications.length){
+    list.innerHTML='<div class="np-empty">No notifications</div>';
+    badge.style.display='none'; return;
+  }
+  badge.style.display='flex';
+  badge.textContent=S.notifications.length;
+  list.innerHTML=S.notifications.map(n=>`
+    <div class="notif-item">
+      <div class="ni-ico">${n.ico}</div>
+      <div class="ni-body">
+        <div class="ni-title">${n.title}</div>
+        <div class="ni-desc">${n.desc}</div>
+        <div class="ni-time">${n.time}</div>
+      </div>
+    </div>`).join('');
+}
+function clearNotifs(){ S.notifications=[]; save(); renderNotifs(); }
+function toggleNotifPanel(){ document.getElementById('notif-panel').classList.toggle('open'); }
+document.addEventListener('click',e=>{
+  const panel=document.getElementById('notif-panel');
+  const wrap=document.querySelector('.topnav-right');
+  if(panel&&panel.classList.contains('open')&&wrap&&!wrap.contains(e.target)) panel.classList.remove('open');
+});
+
+// ══════════════════════════════════════════════
+// WEEKLY BALANCE CHECK
+// ══════════════════════════════════════════════
+function checkWeeklyReminder(){
+  const now=Date.now();
+  const day=new Date().getDay();
+  const lastCheck=S.lastBalanceCheck||0;
+  const daysSince=Math.floor((now-lastCheck)/86400000);
+  if(day===0&&daysSince>=7){
+    addNotif('📋','Weekly Balance Update','It\'s the end of the week! Submit your actual account balances.');
+    S.lastBalanceCheck=now; save();
+  }
+}
+function renderBalanceCheckList(){
+  const el=document.getElementById('balance-check-list');
+  if(!S.accounts.length){
+    el.innerHTML='<div style="color:var(--text3);text-align:center;padding:20px;font-weight:600">No accounts to check</div>';
+    return;
+  }
+  el.innerHTML=S.accounts.map((a,i)=>`
+    <div style="display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--bg);border-radius:var(--r-sm);border:1px solid var(--border);margin-bottom:8px">
+      <div style="flex:1">
+        <div style="font-weight:700;font-size:13px">${a.name}</div>
+        <div style="font-size:11px;color:var(--text3);font-weight:600">${a.bank} · Recorded: ${fmtFull(a.balance,a.currency)}</div>
+      </div>
+      <div style="width:160px">
+        <div class="cg">
+          <input class="fi" id="bc-${i}" type="number" placeholder="${Math.round(a.balance)}" style="font-size:13px">
+          <select class="fs" id="bc-cur-${i}" style="min-width:60px"><option>${a.currency}</option></select>
+        </div>
+      </div>
+    </div>`).join('');
+}
+function submitBalances(){
+  S.accounts.forEach((a,i)=>{
+    const el=document.getElementById('bc-'+i); if(!el) return;
+    const actual=parseFloat(el.value);
+    if(isNaN(actual)||actual===a.balance) return;
+    const diff=actual-a.balance;
+    addTxnToMonth(curMonth(),{
+      id:Date.now()+i,desc:'Misc reconciliation (weekly balance check)',
+      type:diff>0?'income':'expense',amount:Math.abs(diff),currency:a.currency,
+      cat:'Misc',date:new Date().toISOString().split('T')[0],
+      pay:'bank',accIdx:i,notes:'Auto-generated from weekly balance submission'
+    });
+    a.balance=actual;
+  });
+  S.lastBalanceCheck=Date.now();
+  save(); closeModal('m-balance-check'); refresh();
+  toast('Balances updated & reconciled ✓');
+}
+
+// ══════════════════════════════════════════════
+// ACCOUNTS
+// ══════════════════════════════════════════════
+function saveAcc(){
+  const n=v('a-name'),bk=v('a-bank'),cur=v('a-cur'),bal=pf('a-bal'),tp=v('a-type');
+  if(!n) return toast('Enter account name','err');
+  S.accounts.push({id:Date.now(),name:n,bank:bk,currency:cur,balance:bal,type:tp});
+  save(); closeModal('m-acc'); clr(['a-name','a-bank','a-bal']); refresh(); toast('Account added ✓');
+}
+function saveCC(){
+  const n=v('cc-name'),bk=v('cc-bank'),bill=pf('cc-bill'),lim=pf('cc-limit'),used=pf('cc-used'),cur=v('cc-cur');
+  if(!n) return toast('Enter card name','err');
+  S.creditCards.push({id:Date.now(),name:n,bank:bk,billingDate:bill,limit:lim,used:used,currency:cur});
+  save(); closeModal('m-cc'); clr(['cc-name','cc-bank','cc-bill','cc-limit','cc-used']); refresh(); toast('Card added ✓');
+}
+function updateAccBalance(accIdx,delta,cur){
+  const acc=S.accounts[parseInt(accIdx)]; if(!acc) return;
+  const accDelta=cur===acc.currency?delta:toIDR(delta,cur)/toIDR(1,acc.currency);
+  acc.balance+=accDelta;
+}
+function accRowHTML(a,idx){
+  const colors=['#e8eeff','#e0fdf8','#ecfccb','#fef3c7','#ffe4ec','#eef2ff'];
+  const bg=colors[idx%colors.length];
+  const ico=a.bank?a.bank.charAt(0).toUpperCase():'🏦';
+  return `<div class="acc-row" onclick="openUpdateAcc(${idx})">
+    <div class="acc-ico" style="background:${bg};color:var(--text2)">${ico}</div>
+    <div class="acc-info">
+      <div class="acc-name">${a.name}</div>
+      <div class="acc-meta">${a.bank||'—'} · ${a.type}</div>
+    </div>
+    <div class="acc-right">
+      <div class="acc-bal">${fmtFull(a.balance,a.currency)}</div>
+      <div class="acc-cur">${a.currency}</div>
+    </div>
+  </div>`;
+}
+function openUpdateAcc(idx){
+  const a=S.accounts[idx];
+  const val=prompt(`Update balance for ${a.name} (${a.currency})\nEnter new balance:`,'');
+  if(val===null) return;
+  const num=parseFloat(val);
+  if(!isNaN(num)){
+    const diff=num-a.balance;
+    if(diff!==0){
+      addTxnToMonth(curMonth(),{
+        id:Date.now(),desc:`Balance update — ${a.name}`,
+        type:diff>0?'income':'expense',amount:Math.abs(diff),
+        currency:a.currency,cat:'Misc',
+        date:new Date().toISOString().split('T')[0],
+        pay:'bank',accIdx:idx,notes:'Manual balance correction'
+      });
+    }
+    a.balance=num; save(); refresh(); toast('Balance updated ✓');
+  }
+}
+
+// ══════════════════════════════════════════════
+// TRANSACTIONS
+// ══════════════════════════════════════════════
+function fillAccSelect(){
+  const sel=document.getElementById('t-account');
+  sel.innerHTML='<option value="">— None —</option>';
+  S.accounts.forEach((a,i)=>sel.innerHTML+=`<option value="${i}">${a.name} (${a.currency})</option>`);
+  S.creditCards.forEach((c,i)=>sel.innerHTML+=`<option value="cc-${i}">💳 ${c.name}</option>`);
+}
+function onTypeChange(){
+  const tp=v('t-type');
+  const isRemit=tp==='remittance';
+  document.getElementById('t-remit').style.display=isRemit?'block':'none';
+  document.getElementById('t-normal').style.display=isRemit?'none':'block';
+  if(isRemit) document.getElementById('remit-calc-out').style.display='none';
+}
+function onPayChange(){
+  const pay=v('t-pay');
+  document.getElementById('t-cc-warn').style.display=pay==='cc'?'flex':'none';
+  const sel=document.getElementById('t-account');
+  sel.innerHTML='<option value="">— None —</option>';
+  if(pay==='cc'){
+    S.creditCards.forEach((c,i)=>sel.innerHTML+=`<option value="cc-${i}">💳 ${c.name}</option>`);
+  } else {
+    S.accounts.forEach((a,i)=>sel.innerHTML+=`<option value="${i}">${a.name} (${a.currency})</option>`);
+  }
+}
+function onCatChange(){
+  const cat=v('t-cat');
+  document.getElementById('t-other-desc-wrap').style.display=cat==='Other'?'block':'none';
+}
+function calcRemit(){
+  const sent=pf('r-sent'), rcv=pf('r-rcv');
+  if(!sent||!rcv){ document.getElementById('remit-calc-out').style.display='none'; return; }
+  const sentCur=v('r-sent-cur'), rcvCur=v('r-rcv-cur');
+  const sentInIDR=toIDR(sent,sentCur), rcvInIDR=toIDR(rcv,rcvCur);
+  const rate=rcv/sent;
+  const feeFromRate=sentInIDR-rcvInIDR;
+  document.getElementById('remit-calc-out').style.display='block';
+  document.getElementById('rc-rate').textContent=`1 ${sentCur} = ${rate.toFixed(4)} ${rcvCur}`;
+  document.getElementById('rc-fee').textContent=feeFromRate>0?fmt(feeFromRate):'No fee detected';
+  if(!pf('r-fee')&&feeFromRate>0)
+    document.getElementById('r-fee').value=fromIDR(feeFromRate,rcvCur).toFixed(0);
+}
+
+const CAT_MAP=[
+  {r:/makan|minum|kopi|cafe|restaurant|warteg|warung|boba|pizza|mcd|kfc|gofood|grabfood|shopeefood|indomaret|alfamart|supermarket/i,cat:'Food & Drinks'},
+  {r:/grab|gojek|ojek|taxi|transjakarta|kereta|bus|bensin|parkir|tol|bbm|pertamina/i,cat:'Transport'},
+  {r:/shopee|tokopedia|lazada|blibli|beli|online|shop|belanja|fashion|baju|sepatu/i,cat:'Shopping'},
+  {r:/listrik|pln|air|pdam|wifi|internet|indihome|telkom|rent|kos|kontrakan|sewa/i,cat:'Rent & Utilities'},
+  {r:/dokter|rumah sakit|apotik|obat|health|klinik|bpjs|asuransi/i,cat:'Health'},
+  {r:/netflix|spotify|bioskop|film|game|hiburan|entertain|steam/i,cat:'Entertainment'},
+  {r:/kampus|kuliah|les|kursus|buku|sekolah|edu/i,cat:'Education'},
+  {r:/gaji|salary|upah|thr|bonus/i,cat:'Salary'},
+  {r:/transfer|kirim|remit|wise|remitly/i,cat:'Remittance Fee'},
+  {r:/invest|bibit|ipot|saham|reksadana|obligasi|emas|crypto/i,cat:'Investment'},
+  {r:/kartu kredit|credit card|cicilan|cc payment/i,cat:'Credit Card Payment'},
+];
+function autoCat(){
+  const desc=v('t-desc'), tp=v('t-type');
+  if(tp==='remittance'||!desc) return;
+  for(const m of CAT_MAP){
+    if(m.r.test(desc)){
+      document.getElementById('t-cat').value=m.cat;
+      document.getElementById('t-other-desc-wrap').style.display='none';
+      return;
+    }
+  }
+}
+function saveTxn(){
+  const tp=v('t-type'),desc=v('t-desc'),date=v('t-date'),pay=v('t-pay'),accIdx=v('t-account'),notes=v('t-notes');
+  if(!desc) return toast('Enter description','err');
+  let txn={id:Date.now(),desc,type:tp,date,pay,accIdx,notes,cat:'Other'};
+  if(tp==='remittance'){
+    const sent=pf('r-sent'),rcv=pf('r-rcv'),fee=pf('r-fee');
+    const sentCur=v('r-sent-cur'),rcvCur=v('r-rcv-cur');
+    if(!sent||!rcv) return toast('Enter sent and received amounts','err');
+    txn={...txn,amount:rcv,currency:rcvCur,cat:'Remittance Fee',sentAmt:sent,sentCur,rcvAmt:rcv,rcvCur,rate:rcv/sent,fee,feeCur:rcvCur,service:v('r-service')};
+    if(accIdx&&!accIdx.startsWith('cc')) updateAccBalance(accIdx,-sent,sentCur);
+    const rcvAccIdx=S.accounts.findIndex(a=>a.currency===rcvCur);
+    if(rcvAccIdx>=0) S.accounts[rcvAccIdx].balance+=rcv;
+  } else {
+    const amt=pf('t-amt'),cur=v('t-cur'),cat=v('t-cat'),otherDesc=v('t-other-desc');
+    if(!amt) return toast('Enter amount','err');
+    txn={...txn,amount:amt,currency:cur,cat,otherDesc:cat==='Other'?otherDesc:''};
+    if(pay==='cc'&&accIdx.startsWith('cc')){
+      const ccIdx=parseInt(accIdx.replace('cc-',''));
+      if(S.creditCards[ccIdx]) S.creditCards[ccIdx].used+=toIDR(amt,cur);
+      S.ccPending.push({id:Date.now(),txnId:txn.id,desc,amt,cur,date,reminderDate:addDays(date,3)});
+      addNotif('💳','CC Transaction Pending',`"${desc}" — ${fmt(amt,cur)} — confirm by ${addDays(date,3)}`);
+    } else if(accIdx!==''){
+      updateAccBalance(accIdx,amt*(tp==='income'?1:-1),cur);
+    }
+  }
+  addTxnToMonth(curMonth(),txn);
+  save(); closeModal('m-txn');
+  clr(['t-desc','t-amt','t-notes','r-sent','r-rcv','r-fee','r-service']);
+  refresh(); toast('Transaction saved ✓');
+}
+function addDays(dateStr,n){ const d=new Date(dateStr); d.setDate(d.getDate()+n); return d.toISOString().split('T')[0]; }
+
+let txnFilter='all';
+function ftxn(f,el){
+  txnFilter=f;
+  document.querySelectorAll('#p-transactions .tabs .tab').forEach(t=>t.classList.remove('active'));
+  if(el) el.classList.add('active');
+  renderTxns();
+}
+function deleteTxn(id,ym){
+  S.transactions[ym]=txnsOf(ym).filter(t=>t.id!==id);
+  save(); refresh(); toast('Deleted','warn');
+}
+
+// ══════════════════════════════════════════════
+// BUDGET
+// ══════════════════════════════════════════════
+function saveBudIncome(){
+  S.budgetIncome=pf('bud-income');
+  S.budgetIncomeCur=v('bud-income-cur');
+  save(); renderBudget();
+}
+function toggleBMode(){
+  const m=v('b-mode');
+  const hasIncome=(S.budgetIncome||0)>0;
+  document.getElementById('b-amt-f').style.display=m==='amount'?'block':'none';
+  document.getElementById('b-pct-f').style.display=m==='pct'?'block':'none';
+  document.getElementById('m-bud-income-warn').style.display=(m==='pct'&&!hasIncome)?'flex':'none';
+}
+function previewBudPct(){
+  const p=parseFloat(document.getElementById('b-pct').value)||0;
+  const incIDR=toIDR(S.budgetIncome||0,S.budgetIncomeCur||'IDR');
+  const prev=document.getElementById('b-pct-prev');
+  if(!incIDR){ prev.textContent='⚠️ Set monthly income first'; return; }
+  prev.textContent=p?`≈ ${fmt(incIDR*p/100)} / month`:'Enter a percentage';
+}
+function saveBud(){
+  const cat=v('b-cat'),mode=v('b-mode'),otherDesc=v('b-other-desc');
+  let limit=0,pct=0,cur='IDR';
+  if(mode==='amount'){
+    limit=pf('b-amt'); cur=v('b-cur');
+    if(!limit) return toast('Enter amount','err');
+  } else {
+    pct=pf('b-pct');
+    if(!pct) return toast('Enter percentage','err');
+    const incIDR=toIDR(S.budgetIncome||0,S.budgetIncomeCur||'IDR');
+    if(!incIDR) return toast('Set monthly income first','err');
+    limit=incIDR*pct/100; cur='IDR';
+  }
+  const ex=S.budgets.findIndex(b=>b.cat===cat);
+  const obj={cat,mode,limit,pct,cur,otherDesc};
+  if(ex>=0) S.budgets[ex]=obj; else S.budgets.push(obj);
+  save(); closeModal('m-bud'); clr(['b-amt','b-pct','b-other-desc']); refresh(); toast('Budget saved ✓');
+}
+
+// ══════════════════════════════════════════════
+// INVESTMENTS
+// ══════════════════════════════════════════════
+function toggleInvOther(){
+  document.getElementById('i-other-f').style.display=v('i-type')==='Other'?'block':'none';
+}
+function saveInv(){
+  const name=v('i-name'),type=v('i-type'),platform=v('i-platform'),cur=v('i-cur');
+  const inv=pf('i-invested'),curr=pf('i-current'),date=v('i-date'),other=v('i-other');
+  if(!name||!inv) return toast('Fill name & amount','err');
+  S.investments.push({id:Date.now(),name,type,platform,currency:cur,invested:inv,current:curr||inv,date,lastUpdated:Date.now(),otherDesc:type==='Other'?other:''});
+  save(); closeModal('m-inv'); clr(['i-name','i-invested','i-current','i-other']); refresh(); toast('Investment added ✓');
+}
+let updInvId=null;
+function openInvUpd(id){
+  updInvId=id;
+  const inv=S.investments.find(i=>i.id===id); if(!inv) return;
+  document.getElementById('upd-inv-label').textContent=inv.name+' · Current: '+fmt(inv.current,inv.currency||'IDR');
+  document.getElementById('upd-val').value=inv.current;
+  document.getElementById('upd-cur').value=inv.currency||'IDR';
+  openModal('m-inv-upd');
+}
+function saveInvUpd(){
+  const inv=S.investments.find(i=>i.id===updInvId); if(!inv) return;
+  inv.current=pf('upd-val'); inv.currency=v('upd-cur'); inv.lastUpdated=Date.now();
+  save(); closeModal('m-inv-upd'); refresh(); toast('Value updated ✓');
+}
+function deleteInv(id){ S.investments=S.investments.filter(i=>i.id!==id); save(); refresh(); toast('Deleted','warn'); }
+let invF='all';
+function finv(f,el){
+  invF=f;
+  document.querySelectorAll('#p-investments .tabs .tab').forEach(t=>t.classList.remove('active'));
+  if(el) el.classList.add('active');
+  renderInvestments();
+}
+
+// ══════════════════════════════════════════════
+// SUGGESTION
+// ══════════════════════════════════════════════
+function calcSugg(){
+  const price=pf('sg-price'); if(!price) return;
+  const priceCur=v('sg-cur'), priceIDR=toIDR(price,priceCur);
+  const cat=v('sg-cat'), cmp=v('sg-cmp');
+  const liquid=S.accounts.reduce((s,a)=>s+toIDR(a.balance,a.currency),0);
+  const nw=liquid+S.investments.reduce((s,i)=>s+toIDR(i.current,i.currency||'IDR'),0);
+  const ym=curMonth();
+  const totBud=S.budgets.reduce((s,b)=>s+b.limit,0);
+  const totSpent=txnsOf(ym).filter(t=>t.type==='expense').reduce((s,t)=>s+toIDR(t.amount,t.currency),0);
+  const budLeft=Math.max(0,totBud-totSpent);
+  document.getElementById('sg-liq').textContent=fmt(liquid);
+  document.getElementById('sg-budleft').textContent=totBud?fmt(budLeft):'—';
+  document.getElementById('sg-nw').textContent=fmt(nw);
+  const base=cmp==='savings'?liquid:cmp==='budget'?budLeft:nw;
+  const ratio=base/priceIDR;
+  const item=v('sg-item')||'this item';
+  let verd,color,detail;
+  if(cat==='need'){
+    verd=ratio>=2?'✅ Go ahead':ratio>=1?'⚠️ Tight':'🚫 Can\'t afford';
+    color=ratio>=2?'great':ratio>=1?'ok':'risky';
+    detail=ratio>=2?`Essential purchase. You have ${ratio.toFixed(1)}× the price.`:ratio>=1?'Essential but tight. Plan carefully.':'Insufficient funds for an essential. Find a way to cover it first.';
+  } else if(cat==='investment'){
+    verd=ratio>=2?'✅ Smart move':ratio>=1?'⚠️ Possible':'🚫 Not yet';
+    color=ratio>=2?'great':ratio>=1?'ok':'risky';
+    detail=ratio>=2?`You have ${ratio.toFixed(1)}× this amount. Good allocation.`:ratio>=1?'Possible but stretches liquidity.':'Build your base first.';
+  } else {
+    verd=ratio>=5?'✅ Go for it!':ratio>=3?'👍 Looks fine':ratio>=1.5?'⚠️ Think twice':ratio>=1?'🤔 Borderline':'🚫 Not right now';
+    color=ratio>=3?'great':ratio>=1?'ok':'risky';
+    detail=ratio>=5?`You have ${ratio.toFixed(1)}× the price. Enjoy!`:ratio>=3?`${ratio.toFixed(1)}× ratio — reasonable.`:ratio>=1.5?`Only ${ratio.toFixed(1)}× ratio. Consider waiting.`:ratio>=1?'Wait until you have 3× saved.':'Insufficient funds.';
+  }
+  document.getElementById('sg-result').innerHTML=`
+    <div class="sugg-box ${color}">
+      <div class="sugg-v">${verd}</div>
+      <div style="font-size:16px;font-weight:800;color:var(--ink);margin-bottom:8px">${item} — ${fmt(price,priceCur)}</div>
+      <div class="sugg-d">${detail}</div>
+      <div style="font-size:11px;color:var(--text3);margin-top:10px;font-weight:600">Based on ${cmp} (${fmt(base)}) · Ratio: ${ratio.toFixed(2)}×</div>
+    </div>`;
+}
+
+// ══════════════════════════════════════════════
+// CC CONFIRM
+// ══════════════════════════════════════════════
+let confirmingCCId=null;
+function openCCConfirm(id){
+  confirmingCCId=id;
+  const p=S.ccPending.find(x=>x.id===id); if(!p) return;
+  document.getElementById('cc-confirm-info').textContent=`"${p.desc}" — originally ${fmt(p.amt,p.cur)} on ${p.date}`;
+  document.getElementById('cc-confirm-amt').value=p.amt;
+  openModal('m-cc-confirm');
+}
+function confirmCC(){
+  const p=S.ccPending.find(x=>x.id===confirmingCCId); if(!p) return;
+  const newAmt=pf('cc-confirm-amt'),cur=v('cc-confirm-cur');
+  const ym=Object.keys(S.transactions).find(k=>S.transactions[k].find(t=>t.id===p.txnId));
+  if(ym){const txn=S.transactions[ym].find(t=>t.id===p.txnId);if(txn){txn.amount=newAmt;txn.currency=cur;txn.ccConfirmed=true;}}
+  S.ccPending=S.ccPending.filter(x=>x.id!==confirmingCCId);
+  save(); closeModal('m-cc-confirm'); refresh(); toast('CC confirmed ✓');
+}
+function checkCCPending(){
+  const today=new Date().toISOString().split('T')[0];
+  S.ccPending.forEach(p=>{
+    if(p.reminderDate<=today&&!p.reminded){
+      p.reminded=true;
+      addNotif('💳','CC Needs Confirmation',`"${p.desc}" (${fmt(p.amt,p.cur)}) — confirm the bank amount.`);
+    }
+  });
+  save();
+}
+
+// ══════════════════════════════════════════════
+// SCANNER
+// ══════════════════════════════════════════════
+let scannedTxns=[],quickScannedTxns=[];
+async function callClaudeVision(b64,mime){
+  const res=await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1500,
+      messages:[{role:'user',content:[
+        {type:'image',source:{type:'base64',media_type:mime,data:b64}},
+        {type:'text',text:`Extract all transactions from this receipt or bank statement. Return ONLY valid JSON array, no markdown. Format: [{"desc":"string","amount":number,"type":"income|expense","date":"YYYY-MM-DD","cat":"Food & Drinks|Transport|Shopping|Rent & Utilities|Health|Entertainment|Salary|Other","currency":"IDR|KRW|USD"}]. Today: ${new Date().toISOString().split('T')[0]}. If can't read, return [].`}
+      ]}]})
+  });
+  const d=await res.json();
+  return d.content?.map(b=>b.text||'').join('')||'[]';
+}
+async function fileToB64(f){ return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result.split(',')[1]); r.onerror=rej; r.readAsDataURL(f); }); }
+async function doScan(e){
+  const f=e.target.files[0]; if(!f) return;
+  const b64=await fileToB64(f);
+  document.getElementById('scan-img').src=URL.createObjectURL(f);
+  document.getElementById('scan-preview').style.display='block';
+  document.getElementById('scan-loading').style.display='block';
+  document.getElementById('scan-results').innerHTML='';
+  try{ const raw=await callClaudeVision(b64,f.type); scannedTxns=parseScanResult(raw); renderScanResults('scan-results','scan-import',scannedTxns); }
+  catch{ document.getElementById('scan-results').innerHTML='<div style="text-align:center;padding:20px;color:var(--red);font-weight:600">❌ Could not read image</div>'; }
+  document.getElementById('scan-loading').style.display='none';
+}
+async function doScanQuick(e){
+  const f=e.target.files[0]; if(!f) return;
+  const b64=await fileToB64(f);
+  document.getElementById('q-img').src=URL.createObjectURL(f);
+  document.getElementById('q-preview').style.display='block';
+  document.getElementById('q-loading').style.display='block';
+  try{ const raw=await callClaudeVision(b64,f.type); quickScannedTxns=parseScanResult(raw); renderScanResults('q-results','q-import',quickScannedTxns); }
+  catch{ document.getElementById('q-results').innerHTML='<div style="text-align:center;padding:20px;color:var(--red);font-weight:600">❌ Could not read</div>'; }
+  document.getElementById('q-loading').style.display='none';
+}
+async function doScanInline(e){
+  const f=e.target.files[0]; if(!f) return;
+  const b64=await fileToB64(f);
+  document.getElementById('scan-inline-loading').style.display='block';
+  try{
+    const raw=await callClaudeVision(b64,f.type);
+    const txns=parseScanResult(raw);
+    if(txns.length>0){
+      const first=txns[0];
+      document.getElementById('t-desc').value=first.desc||'';
+      document.getElementById('t-amt').value=first.amount||'';
+      document.getElementById('t-cur').value=first.currency||'IDR';
+      document.getElementById('t-date').value=first.date||new Date().toISOString().split('T')[0];
+      document.getElementById('t-cat').value=first.cat||'Other';
+      document.getElementById('t-type').value=first.type==='income'?'income':'expense';
+      toast(`Receipt read — filled first of ${txns.length} txn(s)`);
+    }
+  } catch{}
+  document.getElementById('scan-inline-loading').style.display='none';
+}
+function parseScanResult(raw){
+  try{ const c=raw.replace(/```json|```/g,'').trim(); return JSON.parse(c)||[]; } catch{ return []; }
+}
+function renderScanResults(listId,importId,txns){
+  const el=document.getElementById(listId);
+  if(!txns.length){ el.innerHTML='<div style="text-align:center;padding:20px;color:var(--text3);font-weight:600">No transactions found</div>'; return; }
+  const existing=txnsOf(curMonth()).map(t=>t.desc.toLowerCase().trim());
+  el.innerHTML=txns.map(t=>{
+    const dup=existing.includes(t.desc.toLowerCase().trim());
+    const c=t.type==='income'?'var(--green)':'var(--red)';
+    return `<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--bg);border-radius:var(--r-sm);border:1px solid ${dup?'var(--amber)':'var(--border)'};margin-bottom:6px">
+      <div style="flex:1"><div style="font-weight:700;font-size:13px">${t.desc}</div><div style="font-size:11px;color:var(--text3);font-weight:600">${t.cat} · ${t.date}${dup?' · <span style="color:var(--amber)">⚠️ Possible duplicate</span>':''}</div></div>
+      <div style="font-weight:800;color:${c};font-size:13px">${t.type==='income'?'+':'-'}${fmt(t.amount,t.currency)}</div>
+    </div>`;
+  }).join('');
+  document.getElementById(importId).style.display='block';
+}
+function importScan(){
+  const count=scannedTxns.length;
+  scannedTxns.forEach(t=>addTxnToMonth(curMonth(),{id:Date.now()+Math.random(),...t,pay:'',accIdx:'',notes:'Imported via scanner'}));
+  save(); refresh(); document.getElementById('scan-import').style.display='none'; scannedTxns=[];
+  toast(count+' transaction(s) imported ✓');
+}
+function importQuickScan(){
+  quickScannedTxns.forEach(t=>addTxnToMonth(curMonth(),{id:Date.now()+Math.random(),...t,pay:'',accIdx:'',notes:'Imported via quick scanner'}));
+  save(); refresh(); closeModal('m-scanner-quick'); quickScannedTxns=[];
+  toast('Imported ✓');
+}
+
+// ══════════════════════════════════════════════
+// REPORTS
+// ══════════════════════════════════════════════
+let activeReportTab='recap';
+function switchReportTab(tab,el){
+  activeReportTab=tab;
+  document.querySelectorAll('#p-reports .tabs .tab').forEach(t=>t.classList.remove('active'));
+  if(el) el.classList.add('active');
+  document.getElementById('rt-recap').style.display=tab==='recap'?'block':'none';
+  document.getElementById('rt-realization').style.display=tab==='realization'?'block':'none';
+  renderReports();
+}
+function renderReports(){
+  const ym=getReportYM();
+  if(activeReportTab==='recap') renderRecap(ym);
+  else renderRealization(ym);
+}
+function renderRecap(ym){
+  const txns=txnsOf(ym);
+  const income=txns.filter(t=>t.type==='income').reduce((s,t)=>s+toIDR(t.amount,t.currency),0);
+  const expense=txns.filter(t=>t.type!=='income').reduce((s,t)=>s+toIDR(t.amount,t.currency),0);
+  const net=income-expense;
+  document.getElementById('recap-stats').innerHTML=`
+    <div class="card"><div class="card-lbl">Income</div><div class="card-val c-green">${fmt(income)}</div></div>
+    <div class="card"><div class="card-lbl">Expense</div><div class="card-val c-red">${fmt(expense)}</div></div>
+    <div class="card"><div class="card-lbl">Net</div><div class="card-val ${net>=0?'c-green':'c-red'}">${fmt(net)}</div></div>
+    <div class="card"><div class="card-lbl">Transactions</div><div class="card-val">${txns.length}</div></div>`;
+  const max=Math.max(income,expense,1);
+  document.getElementById('recap-in-ex').innerHTML=`
+    <div style="margin-bottom:16px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-weight:700;font-size:13px">Income</span><span class="fw8 c-green">${fmt(income)}</span></div>
+      <div class="prog-track"><div class="prog-bar" style="background:var(--green);width:${income/max*100}%"></div></div>
+    </div>
+    <div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-weight:700;font-size:13px">Expense</span><span class="fw8 c-red">${fmt(expense)}</span></div>
+      <div class="prog-track"><div class="prog-bar" style="background:var(--red);width:${expense/max*100}%"></div></div>
+    </div>`;
+  const catMap={};
+  txns.filter(t=>t.type!=='income').forEach(t=>{ const k=t.cat||'Other'; catMap[k]=(catMap[k]||0)+toIDR(t.amount,t.currency); });
+  const cats=Object.entries(catMap).sort((a,b)=>b[1]-a[1]);
+  const maxCat=cats[0]?.[1]||1;
+  const catColors=['var(--blue)','var(--teal)','var(--violet)','var(--amber)','var(--green)','var(--orange)','var(--cyan)','var(--rose)'];
+  document.getElementById('recap-by-cat').innerHTML=cats.length
+    ? cats.map(([cat,amt],i)=>`
+        <div style="margin-bottom:12px">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-weight:700;font-size:13px">${cat}</span><span style="font-weight:800;font-size:13px">${fmt(amt)}</span></div>
+          <div class="prog-track"><div class="prog-bar" style="background:${catColors[i%catColors.length]};width:${amt/maxCat*100}%"></div></div>
+        </div>`).join('')
+    : '<div style="text-align:center;padding:20px;color:var(--text3);font-weight:600">No expense data</div>';
+  renderSmallTxnTable('recap-txn-body', txns);
+}
+function renderRealization(ym){
+  const txns=txnsOf(ym);
+  const totalBud=S.budgets.reduce((s,b)=>s+b.limit,0);
+  const totalSpent=txns.filter(t=>t.type!=='income').reduce((s,t)=>s+toIDR(t.amount,t.currency),0);
+  const realized=totalBud>0?totalSpent/totalBud*100:0;
+  const remaining=Math.max(0,totalBud-totalSpent);
+  document.getElementById('real-summary').innerHTML=`
+    <div class="card"><div class="card-lbl">Budgeted</div><div class="card-val">${fmt(totalBud)}</div><div class="card-sub">Total planned</div></div>
+    <div class="card"><div class="card-lbl">Actual Spent</div><div class="card-val c-red">${fmt(totalSpent)}</div><div class="card-sub">${realized.toFixed(1)}% of budget</div></div>
+    <div class="card"><div class="card-lbl">Remaining</div><div class="card-val ${remaining>0?'c-green':'c-red'}">${fmt(remaining)}</div><div class="card-sub">${realized>100?'⚠️ Over budget':'On track'}</div></div>`;
+  const el=document.getElementById('real-table');
+  if(!S.budgets.length){
+    el.innerHTML='<div style="text-align:center;padding:20px;color:var(--text3);font-weight:600">No budgets set — <a href="#" onclick="nav(\'budget\',null);return false" style="color:var(--blue)">Add budgets →</a></div>';
+    return;
+  }
+  el.innerHTML=`
+    <div style="display:flex;align-items:center;gap:12px;padding:0 14px 10px;border-bottom:1px solid var(--border);margin-bottom:8px">
+      <div style="flex:1;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--text3)">Category</div>
+      <div class="breal-nums"><div><div class="breal-label">Budgeted</div></div><div><div class="breal-label">Actual</div></div><div><div class="breal-label">Realization</div></div></div>
+    </div>`+S.budgets.map(b=>{
+      const spent=txns.filter(t=>t.type!=='income'&&t.cat===b.cat).reduce((s,t)=>s+toIDR(t.amount,t.currency),0);
+      const r=b.limit>0?spent/b.limit*100:0;
+      const rc=r>100?'c-red':r>80?'c-amber':'c-green';
+      const barColor=r>100?'var(--red)':r>80?'var(--amber)':'var(--green)';
+      const modeTag=b.mode==='pct'?`<span class="chip b-violet" style="margin-left:4px;font-size:10px">${b.pct}%</span>`:'';
+      return `<div class="breal-row">
+        <div style="flex:1">
+          <div style="font-weight:700;font-size:13px">${b.cat}${modeTag}</div>
+          ${b.otherDesc?`<div style="font-size:11px;color:var(--text3);font-weight:500">${b.otherDesc}</div>`:''}
+        </div>
+        <div class="breal-nums">
+          <div><div class="breal-n">${fmt(b.limit)}</div></div>
+          <div><div class="breal-n c-red">${fmt(spent)}</div></div>
+          <div><div class="breal-n ${rc}">${r.toFixed(0)}%</div><div class="prog-track" style="margin-top:4px"><div class="prog-bar" style="background:${barColor};width:${Math.min(100,r)}%"></div></div></div>
+        </div>
+      </div>`;
+    }).join('');
+}
+
+// ══════════════════════════════════════════════
+// RENDER ALL
+// ══════════════════════════════════════════════
+function refresh(){
+  renderDashboard();
+  renderAccounts();
+  renderTxns();
+  renderBudget();
+  renderInvestments();
+  renderReports();
+  renderSuggSnapshot();
+}
+
+function renderDashboard(){
+  const ym=curMonth();
+  const txns=txnsOf(ym);
+  const liquid=S.accounts.reduce((s,a)=>s+toIDR(a.balance,a.currency),0);
+  const invVal=S.investments.reduce((s,i)=>s+toIDR(i.current,i.currency||'IDR'),0);
+  document.getElementById('d-nw').textContent=fmt(liquid+invVal);
+  document.getElementById('d-liquid').textContent=fmt(liquid);
+  const krwTotal=S.accounts.filter(a=>a.currency==='KRW').reduce((s,a)=>s+a.balance,0);
+  document.getElementById('d-krw-eq').textContent=krwTotal
+    ? `KRW ${Math.round(krwTotal).toLocaleString()} ≈ ${fmt(krwTotal*S.rates.KRW)}`
+    : 'All bank accounts';
+  const spent=txns.filter(t=>t.type==='expense').reduce((s,t)=>s+toIDR(t.amount,t.currency),0);
+  const totBud=S.budgets.reduce((s,b)=>s+b.limit,0);
+  document.getElementById('d-spend').textContent=fmt(spent);
+  document.getElementById('d-bud-left').textContent=totBud?'Budget left: '+fmt(Math.max(0,totBud-spent)):'No budget set';
+  const invCap=S.investments.reduce((s,i)=>s+toIDR(i.invested,i.currency||'IDR'),0);
+  const invGL=invVal-invCap;
+  document.getElementById('d-inv').textContent=fmt(invVal);
+  document.getElementById('d-inv-gl').textContent=(invGL>=0?'▲ +':'▼ ')+fmt(Math.abs(invGL));
+  document.getElementById('d-inv-gl').className='card-sub '+(invGL>=0?'c-green':'c-red');
+  const dAcc=document.getElementById('d-accounts');
+  dAcc.innerHTML=S.accounts.length
+    ? S.accounts.slice(0,6).map((a,i)=>accRowHTML(a,i)).join('')+
+      '<button class="btn btn-ghost btn-sm" style="margin-top:8px;width:100%" onclick="nav(\'accounts\',null)">Manage accounts →</button>'
+    : '<div style="text-align:center;padding:20px;color:var(--text3);font-weight:600">No accounts yet</div>';
+  const dBud=document.getElementById('d-budget-mini');
+  dBud.innerHTML=S.budgets.length
+    ? S.budgets.slice(0,5).map(b=>budMiniHTML(b,ym)).join('')
+    : '<div style="text-align:center;padding:20px;color:var(--text3);font-weight:600">No budgets set</div>';
+  const banners=[];
+  const overdueInv=S.investments.filter(i=>i.type==='Reksadana'&&Math.floor((Date.now()-i.lastUpdated)/86400000)>=14);
+  if(overdueInv.length)
+    banners.push(`<div class="warn-box" style="margin-bottom:12px">📊 <span>${overdueInv.length} Reksadana position(s) not updated in 14+ days. <a href="#" onclick="nav('investments',null);return false" style="font-weight:800;color:var(--amber)">Update now →</a></span></div>`);
+  if(S.ccPending.length)
+    banners.push(`<div class="warn-box" style="margin-bottom:12px">💳 <span>${S.ccPending.length} credit card transaction(s) pending confirmation. <a href="#" onclick="openCCConfirm(${S.ccPending[0].id});return false" style="font-weight:800;color:var(--amber)">Confirm now →</a></span></div>`);
+  document.getElementById('d-banners').innerHTML=banners.join('');
+  renderSmallTxnTable('d-recent', txns.slice(0,5));
+  document.getElementById('today-date').textContent=new Date().toLocaleDateString('en-US',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+}
+
+function budMiniHTML(b,ym){
+  const spent=txnsOf(ym).filter(t=>t.type==='expense'&&t.cat===b.cat).reduce((s,t)=>s+toIDR(t.amount,t.currency),0);
+  const p=b.limit>0?Math.min(100,spent/b.limit*100):0;
+  const c=p>90?'var(--red)':p>70?'var(--amber)':'var(--green)';
+  return `<div style="margin-bottom:14px">
+    <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+      <span style="font-weight:700;font-size:13px;color:var(--ink)">${b.cat}</span>
+      <span style="font-size:12px;font-weight:700;color:var(--text2)">${fmt(spent)} / ${fmt(b.limit)}</span>
+    </div>
+    <div class="prog-track"><div class="prog-bar" style="background:${c};width:${p}%"></div></div>
+  </div>`;
+}
+
+function renderAccounts(){
+  const idr=S.accounts.filter(a=>a.currency==='IDR');
+  const foreign=S.accounts.filter(a=>a.currency!=='IDR');
+  const renderList=(list,id)=>{
+    const el=document.getElementById(id);
+    el.innerHTML=list.length
+      ? list.map(a=>accRowHTML(a,S.accounts.indexOf(a))).join('')
+      : `<div style="text-align:center;padding:20px;color:var(--text3);font-weight:600">None yet — <a href="#" onclick="openModal('m-acc');return false" style="color:var(--blue)">Add</a></div>`;
+  };
+  renderList(idr,'acc-idr');
+  renderList(foreign,'acc-foreign');
+  const ccEl=document.getElementById('cc-list');
+  ccEl.innerHTML=S.creditCards.length
+    ? S.creditCards.map(cc=>{
+        const p=cc.limit>0?Math.min(100,cc.used/cc.limit*100):0;
+        return `<div class="cc-vis">
+          <div class="cc-vis-name">${cc.bank} · Billing ${cc.billingDate}th</div>
+          <div style="font-size:17px;font-weight:800">${cc.name}</div>
+          <div class="cc-vis-bot">
+            <div><div style="font-size:11px;opacity:.7">Used</div><div class="cc-vis-used">${fmtFull(cc.used,cc.currency||'IDR')}</div></div>
+            <div style="text-align:right"><div class="cc-vis-limit">Limit: ${fmtFull(cc.limit,cc.currency||'IDR')}</div><div style="font-size:12px;opacity:.8;font-weight:700">${p.toFixed(0)}% used</div></div>
+          </div>
+          <div class="cc-vis-prog"><div class="cc-vis-bar" style="width:${p}%"></div></div>
+        </div>`;
+      }).join('')
+    : '<div style="text-align:center;padding:20px;color:var(--text3);font-weight:600">No credit cards</div>';
+}
+
+function renderTxns(){
+  const ym=curMonth();
+  document.getElementById('txn-month-label').textContent=monthLabel(ym);
+  const all=txnsOf(ym);
+  const filtered=txnFilter==='all'?all:all.filter(t=>t.type===txnFilter);
+  const tbody=document.getElementById('txn-tbody');
+  if(!filtered.length){
+    tbody.innerHTML='<tr><td colspan="6" style="text-align:center;padding:32px;color:var(--text3);font-weight:600">No transactions</td></tr>';
+    return;
+  }
+  const TC={income:'var(--green)',expense:'var(--red)',remittance:'var(--amber)',transfer:'var(--blue)',default:'var(--slate)'};
+  tbody.innerHTML=filtered.map(t=>{
+    const c=TC[t.type]||TC.default;
+    const pay=t.pay?({cash:'💵',bank:'🏦',ewallet:'📱',cc:'💳'})[t.pay]||'':'';
+    let amtStr='';
+    if(t.type==='remittance'){
+      amtStr=`<div style="font-size:12px;color:var(--text3);font-weight:600">${fmtFull(t.sentAmt||0,t.sentCur||'KRW')}</div>
+               <div class="c-green fw8" style="font-size:13px">→ ${fmtFull(t.rcvAmt||t.amount,t.rcvCur||'IDR')}</div>`;
+    } else {
+      const sign=t.type==='income'?'+':'-';
+      amtStr=`<div class="fw8" style="color:${c}">${sign}${fmtFull(t.amount,t.currency)}</div>`;
+    }
+    const cat=t.cat+(t.otherDesc?` (${t.otherDesc})`:'');
+    return `<tr>
+      <td><div class="td-flex"><div class="tdot" style="background:${c}"></div><span>${t.desc}</span></div></td>
+      <td><span class="chip b-slate">${cat}</span></td>
+      <td style="font-size:12px;color:var(--text2)">${pay} ${t.pay||'—'}</td>
+      <td style="font-size:12px;color:var(--text3);font-weight:600">${t.date}</td>
+      <td style="text-align:right">${amtStr}</td>
+      <td><button onclick="deleteTxn(${t.id},'${ym}')" style="border:none;background:none;color:var(--text3);cursor:pointer;font-size:14px;padding:4px">🗑</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderSmallTxnTable(id,txns){
+  const el=document.getElementById(id);
+  if(!txns.length){
+    el.innerHTML='<tr><td colspan="4" style="text-align:center;padding:24px;color:var(--text3);font-weight:600">No transactions</td></tr>';
+    return;
+  }
+  const TC={income:'var(--green)',expense:'var(--red)',remittance:'var(--amber)',transfer:'var(--blue)'};
+  el.innerHTML=txns.map(t=>{
+    const c=TC[t.type]||'var(--slate)';
+    const sign=t.type==='income'?'+':'-';
+    const amt=t.type==='remittance'
+      ? `<span class="c-amber fw8">${fmtFull(t.sentAmt||0,t.sentCur||'KRW')} → <span class="c-green">${fmtFull(t.rcvAmt||t.amount,t.rcvCur||'IDR')}</span></span>`
+      : `<span class="fw8" style="color:${c}">${sign}${fmtFull(t.amount,t.currency)}</span>`;
+    return `<tr>
+      <td><div class="td-flex"><div class="tdot" style="background:${c}"></div>${t.desc}</div></td>
+      <td><span class="chip b-slate">${t.cat||'—'}</span></td>
+      <td style="font-size:11px;color:var(--text3);font-weight:600">${t.date}</td>
+      <td style="text-align:right;white-space:nowrap">${amt}</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderBudget(){
+  document.getElementById('bud-income').value=S.budgetIncome||'';
+  if(S.budgetIncomeCur) document.getElementById('bud-income-cur').value=S.budgetIncomeCur;
+  const incIDR=toIDR(S.budgetIncome||0,S.budgetIncomeCur||'IDR');
+  document.getElementById('bud-income-idr').textContent=incIDR?fmt(incIDR):'—';
+  const ym=curMonth();
+  const totBud=S.budgets.reduce((s,b)=>s+b.limit,0);
+  const totSpent=txnsOf(ym).filter(t=>t.type!=='income').reduce((s,t)=>s+toIDR(t.amount,t.currency),0);
+  const remaining=Math.max(0,totBud-totSpent);
+  document.getElementById('bud-total-val').textContent=fmt(totBud);
+  document.getElementById('bud-vs-inc').textContent=incIDR&&totBud?`${(totBud/incIDR*100).toFixed(0)}% of monthly income`:'Set income above';
+  document.getElementById('bud-spent-val').textContent=fmt(totSpent);
+  document.getElementById('bud-spent-pct').textContent=totBud?`${(totSpent/totBud*100).toFixed(0)}% of budget used`:'—';
+  document.getElementById('bud-remaining').textContent=fmt(remaining);
+  document.getElementById('bud-remaining').className='card-val '+(remaining>0?'c-green':'c-red');
+  document.getElementById('bud-remaining-pct').textContent=totBud?(totSpent>totBud?'⚠️ Over budget':`${(remaining/totBud*100).toFixed(0)}% remaining`):'—';
+  const el=document.getElementById('bud-list');
+  if(!S.budgets.length){
+    el.innerHTML='<div style="text-align:center;padding:24px;color:var(--text3);font-weight:600">No budgets yet — click "+ Add Budget" to start</div>';
+    return;
+  }
+  el.innerHTML=S.budgets.map((b,i)=>{
+    const spent=txnsOf(ym).filter(t=>t.type!=='income'&&t.cat===b.cat).reduce((s,t)=>s+toIDR(t.amount,t.currency),0);
+    const p=b.limit>0?Math.min(100,spent/b.limit*100):0;
+    const barColor=p>90?'var(--red)':p>70?'var(--amber)':'var(--green)';
+    const pctOfInc=incIDR&&b.limit?` · ${(b.limit/incIDR*100).toFixed(0)}% of income`:'';
+    const modeTag=b.mode==='pct'?`<span class="chip b-violet" style="margin-left:5px;font-size:10px">${b.pct}% of income</span>`:'';
+    return `<div class="bud-item-row">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <div>
+          <span style="font-weight:800;font-size:13px;color:var(--ink)">${b.cat}</span>${modeTag}
+          ${b.otherDesc?`<div style="font-size:11px;color:var(--text3);font-weight:500;margin-top:1px">${b.otherDesc}</div>`:''}
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="text-align:right">
+            <div style="font-size:13px;font-weight:700;color:var(--text2)">${fmt(spent)} <span style="color:var(--text3);font-weight:500">/ ${fmt(b.limit)}</span></div>
+            <div style="font-size:11px;color:var(--text3);font-weight:600">${pctOfInc}</div>
+          </div>
+          <button onclick="S.budgets.splice(${i},1);save();refresh()" style="border:none;background:var(--red-lt);color:var(--red);cursor:pointer;font-size:11px;padding:3px 7px;border-radius:5px;font-weight:700">Remove</button>
+        </div>
+      </div>
+      <div class="prog-track"><div class="prog-bar" style="background:${barColor};width:${p}%"></div></div>
+      <div style="display:flex;justify-content:space-between;margin-top:5px">
+        <span style="font-size:11px;color:var(--text3);font-weight:600">${p.toFixed(0)}% used</span>
+        <span style="font-size:11px;font-weight:700;color:${p>90?'var(--red)':p>70?'var(--amber)':'var(--green)'}">
+          ${p>100?'⚠️ Over by '+fmt(spent-b.limit):'Left: '+fmt(b.limit-spent)}
+        </span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+const INV_TYPES={
+  Reksadana:{bg:'#dbeafe',ico:'📊'},Saham:{bg:'#dcfce7',ico:'📈'},
+  Crypto:{bg:'#fef3c7',ico:'₿'},'Obligasi / SBN':{bg:'#ede9fe',ico:'📜'},
+  Deposito:{bg:'#ccfbf1',ico:'🏦'},Emas:{bg:'#fef9c3',ico:'🪙'},
+  'P2P Lending':{bg:'#fee2e2',ico:'🤝'},Other:{bg:'#f1f5f9',ico:'💼'}
+};
+function renderInvestments(){
+  const filtered=invF==='all'
+    ? S.investments
+    : S.investments.filter(i=>
+        invF==='Other'
+          ? !['Reksadana','Saham','Crypto','Obligasi'].includes(i.type)
+          : i.type===invF||(invF==='Obligasi'&&i.type==='Obligasi / SBN')
+      );
+  const cap=S.investments.reduce((s,i)=>s+toIDR(i.invested,i.currency||'IDR'),0);
+  const cur=S.investments.reduce((s,i)=>s+toIDR(i.current,i.currency||'IDR'),0);
+  const gl=cur-cap; const glP=cap>0?gl/cap*100:0;
+  document.getElementById('inv-cap').textContent=fmt(cap);
+  document.getElementById('inv-cur').textContent=fmt(cur);
+  document.getElementById('inv-gl').textContent=(gl>=0?'+ ':'')+fmt(gl);
+  document.getElementById('inv-gl').className='card-val '+(gl>=0?'c-green':'c-red');
+  document.getElementById('inv-gl-pct').textContent=glP.toFixed(2)+'% return';
+  document.getElementById('inv-count').textContent=S.investments.length;
+  const el=document.getElementById('inv-list');
+  if(!filtered.length){
+    el.innerHTML='<div style="text-align:center;padding:28px;color:var(--text3);font-weight:600">No investments in this category</div>';
+    return;
+  }
+  el.innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px">
+    ${filtered.map(inv=>{
+      const igl=toIDR(inv.current,inv.currency||'IDR')-toIDR(inv.invested,inv.currency||'IDR');
+      const iglP=inv.invested>0?igl/toIDR(inv.invested,inv.currency||'IDR')*100:0;
+      const meta=INV_TYPES[inv.type]||INV_TYPES.Other;
+      const days=Math.floor((Date.now()-inv.lastUpdated)/86400000);
+      const needsUpd=inv.type==='Reksadana'&&days>=14;
+      return `<div class="inv-card">
+        <div class="inv-ico" style="background:${meta.bg}">${meta.ico}</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:800;font-size:14px;color:var(--ink)">${inv.name}</div>
+          <div style="font-size:11px;color:var(--text3);font-weight:600;margin-top:1px">${inv.type}${inv.otherDesc?' ('+inv.otherDesc+')':''} · ${inv.platform}</div>
+          <div style="font-size:11px;color:var(--text2);margin-top:3px;font-weight:500">Invested: ${fmt(inv.invested,inv.currency||'IDR')}</div>
+          ${needsUpd?`<div style="font-size:11px;color:var(--amber);font-weight:700;margin-top:2px">⏰ Update overdue (${days}d)</div>`:''}
+        </div>
+        <div style="text-align:right;flex-shrink:0">
+          <div style="font-weight:800;font-size:14px;color:var(--ink)">${fmt(inv.current,inv.currency||'IDR')}</div>
+          <div style="font-size:12px;font-weight:700;margin-top:2px" class="${iglP>=0?'c-green':'c-red'}">${iglP>=0?'▲ +':'▼ '}${iglP.toFixed(1)}%</div>
+          <div style="display:flex;gap:4px;margin-top:6px;justify-content:flex-end;flex-wrap:wrap">
+            <button class="btn btn-teal btn-xs" onclick="openInvUpd(${inv.id})">Update</button>
+            <button class="btn btn-red btn-xs" onclick="deleteInv(${inv.id})">✕</button>
+          </div>
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+function renderSuggSnapshot(){
+  const liquid=S.accounts.reduce((s,a)=>s+toIDR(a.balance,a.currency),0);
+  const nw=liquid+S.investments.reduce((s,i)=>s+toIDR(i.current,i.currency||'IDR'),0);
+  const ym=curMonth();
+  const totBud=S.budgets.reduce((s,b)=>s+b.limit,0);
+  const totSpent=txnsOf(ym).filter(t=>t.type==='expense').reduce((s,t)=>s+toIDR(t.amount,t.currency),0);
+  if(document.getElementById('sg-liq')){
+    document.getElementById('sg-liq').textContent=fmt(liquid);
+    document.getElementById('sg-budleft').textContent=totBud?fmt(Math.max(0,totBud-totSpent)):'—';
+    document.getElementById('sg-nw').textContent=fmt(nw);
+  }
+}
+
+// ══════════════════════════════════════════════
+// UTIL
+// ══════════════════════════════════════════════
+function v(id){ return document.getElementById(id)?.value?.trim()||''; }
+function pf(id){ return parseFloat(document.getElementById(id)?.value)||0; }
+function clr(ids){ ids.forEach(id=>{ const e=document.getElementById(id); if(e) e.value=''; }); }
+
+document.getElementById('t-cat').addEventListener('change',()=>onCatChange());
+
+const fdMain=document.getElementById('fd-main');
+if(fdMain){
+  ['dragenter','dragover'].forEach(ev=>fdMain.addEventListener(ev,e=>{e.preventDefault();fdMain.classList.add('drag')}));
+  ['dragleave','drop'].forEach(ev=>fdMain.addEventListener(ev,e=>{e.preventDefault();fdMain.classList.remove('drag')}));
+  fdMain.addEventListener('drop',e=>{ const f=e.dataTransfer.files[0]; if(f) doScan({target:{files:[f]}}); });
+}
+
+function handleResize(){
+  const btn=document.getElementById('mob-menu-btn');
+  if(window.innerWidth<900){ btn.style.display='flex'; }
+  else { btn.style.display='none'; closeSidebar(); }
+}
+window.addEventListener('resize',handleResize);
+handleResize();
+
+// ══════════════════════════════════════════════
+// MONTH AUTO-ARCHIVE
+// ══════════════════════════════════════════════
+function autoArchiveCheck(){
+  const nowYM=curMonth();
+  const last=S.lastArchiveCheck;
+  if(last && last!==nowYM){
+    if(!S.transactions[nowYM]) S.transactions[nowYM]=[];
+    addNotif('📅','New Month Started',`${monthLabel(last)} is now archived. ${monthLabel(nowYM)} starts fresh!`);
+  }
+  S.lastArchiveCheck=nowYM;
+  save();
+}
+
+// ══════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════
+function showApp(userEmail) {
+  document.getElementById('auth-wall').style.display = 'none';
+  // Add user info + sign out to topnav
+  const rightEl = document.querySelector('.topnav-right');
+  if (rightEl && !document.getElementById('user-info')) {
+    rightEl.insertAdjacentHTML('beforebegin',
+      `<div id="user-info" style="display:flex;align-items:center;gap:8px;margin-right:4px">
+        <span style="font-size:12px;color:var(--text3);font-weight:600;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${userEmail}</span>
+        <button class="btn btn-ghost btn-sm" onclick="signOut()" style="color:var(--red);border-color:var(--red-lt)">Sign out</button>
+      </div>`
+    );
+  }
+  const hr = new Date().getHours();
+  document.getElementById('greet').textContent = (hr<12?'Good morning':hr<17?'Good afternoon':'Good evening') + ' 👋';
+  buildPeriodPickers();
+  fetchRates();
+  setInterval(fetchRates, 60000);
+  autoArchiveCheck();
+  checkWeeklyReminder();
+  checkCCPending();
+  renderNotifs();
+  refresh();
+}
+
+async function init() {
+  // Check if we already have a session (e.g. after Google OAuth redirect)
+  const { data: { session } } = await sb.auth.getSession();
+
+  if (session?.user) {
+    await loadFromSupabase(session.user.id);
+    showApp(session.user.email);
+  } else {
+    // Not logged in — show auth wall
+    document.getElementById('auth-wall').style.display = 'flex';
+  }
+}
+
+// Listen for auth changes (fires after Google OAuth redirect completes)
+sb.auth.onAuthStateChange(async (event, session) => {
+  if (event === 'SIGNED_IN' && session?.user) {
+    await loadFromSupabase(session.user.id);
+    showApp(session.user.email);
+  } else if (event === 'SIGNED_OUT') {
+    document.getElementById('auth-wall').style.display = 'flex';
+  }
+});
+
+init();
+</script>
+</body>
+</html>
